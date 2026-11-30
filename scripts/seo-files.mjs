@@ -119,6 +119,7 @@ export function buildSitemapXml(blogs) {
     { url: '/blog/all', changefreq: 'weekly', priority: 0.8 },
     { url: '/blog/article', changefreq: 'weekly', priority: 0.8 },
     { url: '/link', changefreq: 'weekly', priority: 0.5 },
+    { url: '/circle', changefreq: 'weekly', priority: 0.5 },
     { url: '/about', changefreq: 'monthly', priority: 0.5 },
     { url: '/book', changefreq: 'monthly', priority: 0.5 },
     { url: '/game', changefreq: 'monthly', priority: 0.5 },

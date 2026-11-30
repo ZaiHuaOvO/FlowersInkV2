@@ -113,6 +113,13 @@ export const routes: Routes = [
       import('./pages/link/link.routes').then((m) => m.LINK_ROUTES),
   },
   {
+    // 友圈：好朋友们的 RSS 文章快照，导航排在「友链」右边
+    path: 'circle',
+    title: '花墨 | 友圈',
+    loadComponent: () =>
+      import('./pages/circle/circle.component').then((m) => m.CircleComponent),
+  },
+  {
     path: '**',
     loadChildren: () =>
       import('./pages/error/error.routes').then((m) => m.ERROR_ROUTES),

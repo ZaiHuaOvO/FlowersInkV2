@@ -1,0 +1,84 @@
+<div class="circle-page fi-screen fi-page--flush" nz-flex nzAlign="center" nzJustify="center" [nzVertical]="true">
+    <div class="content" flCard nz-flex [nzVertical]="true" nzGap="middle" @QuickUp>
+
+        <!-- ====== 页面标题 ====== -->
+        <header class="circle-head" nz-flex [nzVertical]="true" nzGap="small">
+            <h1 nz-typography class="fi-page-title" @SlowUp>友圈</h1>
+            <p nz-typography nzType="secondary" @SlowUp>是好朋友们的文章，爱看。</p>
+            <p class="circle-meta" @SlowUp>
+                <span class="circle-meta-rule">
+                    <span class="circle-meta-mark" aria-hidden="true">✦</span>
+                    每个人展示最新的 5 篇，按发布时间排序
+                </span>
+                @if (!loading && !loadError && articles.length) {
+                <span class="circle-meta-count">共 {{ articles.length }} 篇</span>
+                }
+            </p>
+        </header>
+
+        <!-- ====== 文章列表（本页核心内容） ====== -->
+        <section class="circle-feed" aria-label="好朋友们的文章">
+
+            @if (showSkeleton) {
+            <div class="skeleton-list" aria-hidden="true">
+                @for (sk of skeletonCards; track sk) {
+                <div class="skeleton-row">
+                    <div class="skeleton-logo"></div>
+                    <div class="skeleton-text">
+                        <div class="skeleton-line skeleton-line--title"></div>
+                        <div class="skeleton-line skeleton-line--desc"></div>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+
+            @if (loadError) {
+            <flower-error-state message="友圈没有加载出来" detail="也许网络打了个盹，再试一次吧。"
+                (retry)="reload()"></flower-error-state>
+            }
+
+            @if (!loading && !loadError && !articles.length) {
+            <p class="fi-empty-note circle-empty">文章还在路上，再等等吧 🐾</p>
+            }
+
+            @if (!loadError && articles.length) {
+            <div class="article-list" [class.fi-reveal-in]="revealed" (mouseleave)="hoveredArticle = null"
+                (focusout)="onListFocusOut($event)">
+                @for (article of articles; track article.link) {
+                <a class="article-row" [href]="article.link" target="_blank" rel="noopener noreferrer"
+                    [class.is-active]="activeArticle === article"
+                    [class.is-dimmed]="!!activeArticle && activeArticle !== article"
+                    (mouseenter)="onArticleEnter(article)" (focusin)="onArticleFocus(article, $event)">
+                    <span class="article-logo-wrap">
+                        @if (article.sourceAvatar) {
+                        <img class="article-logo" [src]="article.sourceAvatar" alt="" width="32" height="32"
+                            loading="lazy" decoding="async" referrerpolicy="no-referrer"
+                            (error)="article.sourceAvatar = undefined">
+                        }
+                        @else if (article.sourceFavicon) {
+                        <img class="article-logo article-logo--favicon" [src]="article.sourceFavicon" alt=""
+                            width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                        }
+                    </span>
+
+                    <span class="article-text">
+                        <span class="article-title">{{ article.title }}</span>
+                        @if (article.summary) {
+                        <span class="article-summary">{{ article.summary }}</span>
+                        }
+                    </span>
+
+                    <span class="article-tail">
+                        <span class="source-tag">{{ article.source }}</span>
+                        <span class="article-date">{{ article.publishDate | date:'yyyy-MM-dd' }}</span>
+                        <span class="article-arrow" aria-hidden="true">↗</span>
+                    </span>
+                </a>
+                }
+            </div>
+            }
+        </section>
+
+    </div>
+</div>

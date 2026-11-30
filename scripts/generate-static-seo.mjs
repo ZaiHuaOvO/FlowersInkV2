@@ -109,6 +109,10 @@ async function main() {
       renderLinkApplyPage(template),
     ),
     writeFileEnsured(
+      path.join(distRoot, 'circle', 'index.html'),
+      renderFriendCirclePage(template),
+    ),
+    writeFileEnsured(
       path.join(distRoot, 'welcome', 'index.html'),
       renderWelcomePage(template, blogItems, friendLinks, '/'),
     ),
@@ -413,6 +417,30 @@ function renderLinkPage(template, friendLinks) {
     title: `友情链接 | ${siteName}`,
     description: '花墨友情链接页面，展示已审核的个人博客与独立站点。',
     canonicalPath: '/link',
+    ogType: 'website',
+    body,
+  });
+}
+
+function renderFriendCirclePage(template) {
+  const body = `
+    <main class="fi-seo-shell">
+      <header class="fi-seo-header">
+        <h1>友圈</h1>
+        <p>是好朋友们的文章，爱看。</p>
+      </header>
+      <section class="fi-seo-section">
+        <h2>好朋友们最近写的文章</h2>
+        <p>这里收集花墨的友链博客最近写的文章：每个人展示最新的 5 篇，按发布时间排序。</p>
+        <p><a href="${withTrailingSlash('/link')}">先去看看花墨的好朋友</a></p>
+      </section>
+    </main>
+  `;
+
+  return injectSeoHtml(template, {
+    title: `友圈 | ${siteName}`,
+    description: '花墨的友圈：好朋友们的文章，每个人展示最新的 5 篇，按发布时间排序。',
+    canonicalPath: '/circle',
     ogType: 'website',
     body,
   });

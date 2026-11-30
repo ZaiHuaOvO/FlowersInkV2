@@ -130,69 +130,17 @@
             }
         </div>
 
-        <!-- ====== 朋友圈 ====== -->
-        <div class="section-head">
-            <span class="section-icon">✦</span>
-            <h3 nz-typography class="section-title">朋友圈</h3>
-            <span nz-typography nzType="secondary" class="section-count">每个人展示最新的 5 篇</span>
-        </div>
-
-        @if (articleLoading) {
-        <div class="article-list">
-            @for (sk of skeletonArticles; track sk) {
-            <div class="skeleton-row">
-                <div class="skeleton-logo skeleton-logo--sm"></div>
-                <div class="skeleton-text">
-                    <div class="skeleton-line skeleton-line--title"></div>
-                    <div class="skeleton-line skeleton-line--desc"></div>
-                </div>
-            </div>
-            }
-        </div>
-        }
-
-        @if (!articleLoading && friendArticles.length) {
-        <div class="article-list" @StaggerList (mouseleave)="hoveredArticle = null"
-            (focusout)="onListFocusOut('article', $event)">
-            @for (article of friendArticles; track article.link) {
-            <a class="article-row" [href]="article.link" target="_blank" rel="noopener noreferrer"
-                [class.is-active]="activeArticle === article"
-                [class.is-dimmed]="!!activeArticle && activeArticle !== article"
-                (mouseenter)="onArticleEnter(article)" (focusin)="onArticleFocus(article, $event)">
-                <span class="article-logo-wrap">
-                    @if (article.sourceAvatar) {
-                    <img class="article-logo" [src]="article.sourceAvatar" alt="" width="32" height="32"
-                        loading="lazy" (error)="article.sourceAvatar = undefined">
-                    }
-                    @else if (article.sourceFavicon) {
-                    <img class="article-logo article-logo--favicon" [src]="article.sourceFavicon" alt="" width="32"
-                        height="32" loading="lazy">
-                    }
-                </span>
-
-                <span class="article-text">
-                    <span class="article-title">{{ article.title }}</span>
-                    @if (article.summary) {
-                    <span class="article-summary">{{ article.summary }}</span>
-                    }
-                </span>
-
-                <span class="article-tail">
-                    <span class="source-tag">{{ article.source }}</span>
-                    <span class="article-date">{{ article.publishDate | date:'yyyy-MM-dd' }}</span>
-                    <span class="article-arrow" aria-hidden="true">↗</span>
-                </span>
-            </a>
-            }
-        </div>
-        }
-
-        @if (!articleLoading && !friendArticles.length) {
-        <div class="empty-state" nz-flex nzAlign="center" nzJustify="center" [nzVertical]="true" nzGap="small">
-            <span class="empty-icon">📡</span>
-            <p nz-typography nzType="secondary">文章还在路上，再等等吧 🐾</p>
-        </div>
-        }
+        <!-- ====== 底部：去友圈看看 ====== -->
+        <a class="circle-jump" routerLink="/circle" flCard flCardHover @QuickUp>
+            <span class="circle-jump-icon" aria-hidden="true">
+                <span nz-icon nzType="team" nzTheme="outline"></span>
+            </span>
+            <span class="circle-jump-text">
+                <span class="circle-jump-title">好朋友们最近写了什么？</span>
+                <span class="circle-jump-desc">去友圈逛逛</span>
+            </span>
+            <span class="circle-jump-arrow" aria-hidden="true">→</span>
+        </a>
 
     </div>
 </div>

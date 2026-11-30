@@ -37,6 +37,7 @@ const ROUTES = [
   ['life', '/life'],
   ['about', '/about'],
   ['link', '/link'],
+  ['circle', '/circle'],
   ['game', '/game'],
   ['book', '/book'],
   ['equipment', '/equipment'],

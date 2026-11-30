@@ -1,6 +1,8 @@
-import { DatePipe, DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
+import { RouterModule } from '@angular/router';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
 import { SlowUp, QuickUp, StaggerList, ExpandCollapse } from '../../common_ui/animations/animation';
@@ -8,17 +10,6 @@ import { FlCardDirective } from '../../common_ui/fl_ui/fl-card/fl-card.directive
 import { LinkCardComponent } from '../../components/link/link-card/link-card.component';
 import { LinkService } from './link.service';
 import { FlErrorStateComponent } from '../../common_ui/fl_ui/fl-error-state/fl-error-state.component';
-
-interface ArticleItem {
-  title: string;
-  link: string;
-  source: string;
-  sourceUrl: string;
-  publishDate: string;
-  summary?: string;
-  sourceAvatar?: string;
-  sourceFavicon?: string;
-}
 
 interface LinkItem {
   name: string;
@@ -44,15 +35,16 @@ interface CommunityItem {
   logoScale?: number;
 }
 
-/** 三组卡片各自独立退让，互不影响 */
-type FocusSection = 'link' | 'community' | 'article';
+/** 两组卡片各自独立退让，互不影响 */
+type FocusSection = 'link' | 'community';
 
 @Component({
   selector: 'flower-link',
   standalone: true,
   imports: [
-    DatePipe,
+    RouterModule,
     NzFlexModule,
+    NzIconModule,
     NzTypographyModule,
     LinkCardComponent,
     FlCardDirective,
@@ -68,13 +60,10 @@ export class LinkComponent implements OnInit, OnDestroy {
 
   loading = true;
   loadError = false;
-  articleLoading = true;
   email = 'ZyZy1724@gmail.com';
   rssUrl = 'https://flowersink.com/rss.xml';
   links: LinkItem[] = [];
-  friendArticles: ArticleItem[] = [];
   skeletonCards = [1, 2, 3, 4, 5, 6];
-  skeletonArticles = [1, 2, 3, 4, 5];
 
   /** 聚合平台的 Logo 留白各不相同，逐个给 contain 下的内边距与缩放 */
   readonly communities: CommunityItem[] = [
@@ -137,8 +126,6 @@ export class LinkComponent implements OnInit, OnDestroy {
   focusedLink: LinkItem | null = null;
   hoveredCommunity: CommunityItem | null = null;
   focusedCommunity: CommunityItem | null = null;
-  hoveredArticle: ArticleItem | null = null;
-  focusedArticle: ArticleItem | null = null;
 
   get activeLink(): LinkItem | null {
     return this.hoveredLink ?? this.focusedLink;
@@ -146,10 +133,6 @@ export class LinkComponent implements OnInit, OnDestroy {
 
   get activeCommunity(): CommunityItem | null {
     return this.hoveredCommunity ?? this.focusedCommunity;
-  }
-
-  get activeArticle(): ArticleItem | null {
-    return this.hoveredArticle ?? this.focusedArticle;
   }
 
   // Profile card
@@ -172,8 +155,6 @@ export class LinkComponent implements OnInit, OnDestroy {
         this.loading = false;
       },
     });
-
-    this.getFriendArticles();
   }
 
   /** 错误态里的「重新加载」 */
@@ -218,7 +199,6 @@ export class LinkComponent implements OnInit, OnDestroy {
   private readonly clearHover = (): void => {
     this.hoveredLink = null;
     this.hoveredCommunity = null;
-    this.hoveredArticle = null;
   };
 
   private readonly onVisibilityChange = (): void => {
@@ -346,22 +326,12 @@ export class LinkComponent implements OnInit, OnDestroy {
     );
   }
 
-  onArticleEnter(article: ArticleItem): void {
-    if (this.isHoverCapable()) {
-      this.hoveredArticle = article;
-    }
-  }
-
   onCardFocus(link: LinkItem, event: FocusEvent): void {
     this.focusedLink = this.isKeyboardFocus(event) ? link : null;
   }
 
   onCommunityFocus(item: CommunityItem, event: FocusEvent): void {
     this.focusedCommunity = this.isKeyboardFocus(event) ? item : null;
-  }
-
-  onArticleFocus(article: ArticleItem, event: FocusEvent): void {
-    this.focusedArticle = this.isKeyboardFocus(event) ? article : null;
   }
 
   /**
@@ -385,10 +355,8 @@ export class LinkComponent implements OnInit, OnDestroy {
   private clearFocus(section: FocusSection): void {
     if (section === 'link') {
       this.focusedLink = null;
-    } else if (section === 'community') {
-      this.focusedCommunity = null;
     } else {
-      this.focusedArticle = null;
+      this.focusedCommunity = null;
     }
   }
 
@@ -417,22 +385,6 @@ export class LinkComponent implements OnInit, OnDestroy {
     const existing = this.document.getElementById('link-jsonld');
     if (existing) existing.remove();
     this.document.head.appendChild(script);
-  }
-
-  getFriendArticles(): void {
-    this.articleLoading = true;
-    this.link
-      .getFriendArticles()
-      .subscribe({
-        next: (res: any) => {
-          this.friendArticles = res['data'].data ?? [];
-          this.articleLoading = false;
-        },
-        error: () => {
-          this.friendArticles = [];
-          this.articleLoading = false;
-        },
-      });
   }
 
   /** 点自己的名片：每次都复制 JSON，首次点击顺便展开明细面板（之后不再收起） */

@@ -78,6 +78,13 @@ export class HeaderComponent implements OnInit {
       showChildren: false
     },
     {
+      title: '友圈',
+      icon: 'team',
+      url: '/circle',
+      child: [],
+      showChildren: false
+    },
+    {
       title: '关于',
       icon: 'user',
       url: '/about',

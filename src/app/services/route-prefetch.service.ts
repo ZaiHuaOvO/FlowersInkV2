@@ -16,6 +16,7 @@ type PrefetchKey =
   | 'link.routes'
   | 'link.component'
   | 'link.apply'
+  | 'circle.component'
   | 'life.routes'
   | 'life.heart';
 
@@ -51,6 +52,7 @@ export class RoutePrefetchService {
     'link.routes': () => import('../pages/link/link.routes'),
     'link.component': () => import('../pages/link/link.component'),
     'link.apply': () => import('../pages/link/link-apply.component'),
+    'circle.component': () => import('../pages/circle/circle.component'),
 
     'life.routes': () => import('../pages/life/life.routes'),
     'life.heart': () => import('../pages/life/heart/heart.component'),
@@ -93,6 +95,7 @@ export class RoutePrefetchService {
           'about.component',
           'link.routes',
           'link.component',
+          'circle.component',
           'life.routes',
           'life.heart',
         ],
@@ -167,6 +170,10 @@ export class RoutePrefetchService {
 
     if (url.startsWith('/link')) {
       return ['link.routes', 'link.component'];
+    }
+
+    if (url.startsWith('/circle')) {
+      return ['circle.component'];
     }
 
     if (url.startsWith('/life/heart')) {

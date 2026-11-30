@@ -1,0 +1,284 @@
+/* 页面外框（.content）与友链页共用，见 ../link/link-shared.css。
+
+   本页只放友圈独有的部分：标题下的规则说明、文章行，以及加载 / 空状态。 */
+
+.circle-head {
+    width: 100%;
+}
+
+/* ====== 标题下的规则说明：兼作文章列表的顶边 ====== */
+.circle-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fi-space-2);
+    margin: var(--fi-space-1) 0 0;
+    padding-bottom: var(--fi-space-3);
+    border-bottom: 1px solid var(--fi-border);
+    font-size: var(--fi-font-size-sm);
+    line-height: 1.5;
+    color: var(--fi-text-muted);
+}
+
+.circle-meta-rule {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fi-space-1);
+    min-width: 0;
+}
+
+.circle-meta-mark {
+    color: var(--fi-primary);
+    opacity: 0.7;
+    font-size: var(--fi-font-size-xs);
+}
+
+.circle-meta-count {
+    margin-left: auto;
+    font-size: var(--fi-font-size-xs);
+    color: var(--fi-text-caption);
+    white-space: nowrap;
+}
+
+/* ====== 文章列表（行卡片沿用原友链页「朋友圈」的样式） ====== */
+.article-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fi-space-1);
+    width: 100%;
+}
+
+.article-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fi-space-3);
+    min-height: 56px;
+    padding: var(--fi-space-2) var(--fi-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--fi-radius-sm);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--fi-motion-normal) var(--fi-ease-standard),
+                border-color var(--fi-motion-normal) var(--fi-ease-standard),
+                transform var(--fi-motion-normal) var(--fi-ease-standard);
+}
+
+.article-row:hover {
+    background: var(--fi-card-bg-hover);
+    border-color: var(--fi-border);
+}
+
+.article-row:focus-visible {
+    outline: 0;
+    border-color: var(--fi-primary);
+    box-shadow: 0 0 0 3px var(--fi-primary-outline);
+}
+
+.article-logo-wrap {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: var(--fi-radius-sm);
+    overflow: hidden;
+    /* 透明底：和卡片颜色一致，不垫浅棕方块 */
+    background: transparent;
+    transition: opacity var(--fi-motion-normal) var(--fi-ease-standard);
+}
+
+.article-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* favicon 是低分辨率小图，contain + 留白比 cover 更清楚 */
+.article-logo--favicon {
+    object-fit: contain;
+    padding: 5px;
+}
+
+.article-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.article-title {
+    font-size: var(--fi-font-size-md);
+    font-weight: var(--fi-font-weight-semibold);
+    line-height: 1.35;
+    color: var(--fi-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.article-summary {
+    font-size: var(--fi-font-size-xs);
+    line-height: 1.4;
+    color: var(--fi-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.article-tail {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fi-space-2);
+    flex-shrink: 0;
+    font-size: var(--fi-font-size-xs);
+    color: var(--fi-text-muted);
+    transition: color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.article-date {
+    white-space: nowrap;
+}
+
+.article-arrow {
+    font-size: var(--fi-font-size-sm);
+    color: var(--fi-primary);
+    transition: opacity var(--fi-motion-normal) var(--fi-ease-standard);
+}
+
+.source-tag {
+    font-size: var(--fi-font-size-xs);
+    padding: 1px 8px;
+    border-radius: var(--fi-tag-radius);
+    background: var(--fi-tag-bg);
+    color: var(--fi-tag-text);
+    border: 1px solid var(--fi-tag-border);
+    white-space: nowrap;
+}
+
+/* 指针停在某一条上时，其余条目退后 */
+@media (hover: hover) and (pointer: fine) {
+    .article-row:hover {
+        transform: translateX(2px);
+    }
+
+    .article-arrow {
+        opacity: 0;
+    }
+
+    .article-row:hover .article-title,
+    .article-row:focus-visible .article-title {
+        color: var(--fi-primary-active);
+    }
+
+    .article-row:hover .article-arrow,
+    .article-row:focus-visible .article-arrow {
+        opacity: 1;
+    }
+
+    .article-row.is-dimmed {
+        filter: saturate(0.6);
+    }
+
+    .article-row.is-dimmed .article-logo-wrap {
+        opacity: 0.55;
+    }
+
+    .article-row.is-dimmed .article-title,
+    .article-row.is-dimmed .article-summary,
+    .article-row.is-dimmed .article-tail {
+        color: var(--fi-text-caption);
+    }
+
+    .article-row.is-dimmed .source-tag {
+        color: var(--fi-text-caption);
+        border-color: var(--fi-border);
+    }
+}
+
+/* ====== Skeleton（与文章行同尺寸） ====== */
+.skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: var(--fi-space-3);
+    min-height: 56px;
+    padding: var(--fi-space-2) var(--fi-space-3);
+}
+
+.skeleton-logo {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: var(--fi-radius-sm);
+    background: var(--fi-skeleton-bg, linear-gradient(90deg, var(--fi-border) 25%, var(--fi-surface-soft) 50%, var(--fi-border) 75%));
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.skeleton-line {
+    height: 14px;
+    border-radius: 6px;
+    background: var(--fi-skeleton-bg, linear-gradient(90deg, var(--fi-border) 25%, var(--fi-surface-soft) 50%, var(--fi-border) 75%));
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-line--title {
+    width: 60%;
+    height: 18px;
+}
+
+.skeleton-line--desc {
+    width: 90%;
+}
+
+@keyframes skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.circle-empty {
+    padding: var(--fi-space-8) 0;
+}
+
+/* ====== Responsive ====== */
+@media (max-width: 768px) {
+    /* 文章行：来源与日期让到第二行，和标题左对齐（32px 图标 + 12px 间距） */
+    .article-row {
+        flex-wrap: wrap;
+    }
+
+    .article-text {
+        flex: 1 1 calc(100% - 44px);
+    }
+
+    .article-tail {
+        flex-basis: 100%;
+        padding-left: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .article-row,
+    .article-row .article-title,
+    .article-row .article-summary,
+    .article-row .article-tail,
+    .article-logo-wrap {
+        transition: none;
+    }
+
+    .article-row:hover {
+        transform: none;
+    }
+}
