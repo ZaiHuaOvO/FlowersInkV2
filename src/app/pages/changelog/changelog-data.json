@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 506,
+  "total": 507,
   "records": [
+    {
+      "uid": "55dfecb",
+      "type": "fix",
+      "date": "2026-12-01",
+      "desc": "订阅页 NEW 标记改按首次收录时间判定，旧文章不再误标",
+      "important": false,
+      "repo": "site",
+      "sha": "55dfecb8bed679a95a7c0908abdf520f647e1a9e"
+    },
     {
       "uid": "0f56f30",
       "type": "feat",
