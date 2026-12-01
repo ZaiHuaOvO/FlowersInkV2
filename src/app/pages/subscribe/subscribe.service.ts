@@ -15,6 +15,8 @@ export interface SubscriptionArticleItem {
   sourceSiteUrl?: string;
   publishDate: string;
   publishTimestamp: number;
+  /** 文章第一次出现在快照里的时间（毫秒），NEW 标识按它判定 */
+  firstSeenAt: number;
 }
 
 export interface SubscriptionSourceItem {

@@ -21,8 +21,8 @@ import {
 } from './subscribe.service';
 
 const PAGE_SIZE = 24;
-/** 三天内算「新」，卡片上给一个小 NEW 标记 */
-const FRESH_MS = 3 * 24 * 60 * 60 * 1000;
+/** 首次收录 24 小时内算「新」，卡片上给一个小 NEW 标记 */
+const FRESH_MS = 24 * 60 * 60 * 1000;
 
 interface ArticlePagePayload {
   data?: SubscriptionArticleItem[];
@@ -307,8 +307,10 @@ export class SubscribeComponent implements OnInit, AfterViewInit, OnDestroy {
     return new Date(timestamp).toLocaleString('zh-CN', { hour12: false });
   }
 
-  isFresh(timestamp: number): boolean {
-    return Date.now() - timestamp < FRESH_MS;
+  isFresh(article: SubscriptionArticleItem): boolean {
+    // 老接口没有 firstSeenAt 时退回发布时间，至少不会漏标
+    const seenAt = article.firstSeenAt || article.publishTimestamp;
+    return Date.now() - seenAt < FRESH_MS;
   }
 
   accentClass(sourceId: number): string {

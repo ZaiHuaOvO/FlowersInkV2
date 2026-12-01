@@ -167,7 +167,7 @@
                 [flTooltip]="fullDate(article.publishTimestamp)">
                 {{ relative(article.publishTimestamp) }}
               </time>
-              @if (isFresh(article.publishTimestamp)) {
+              @if (isFresh(article)) {
                 <span class="fresh">NEW</span>
               }
 
