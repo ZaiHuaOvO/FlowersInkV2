@@ -77,7 +77,7 @@ export class LinkComponent implements OnInit, OnDestroy {
     },
     {
       name: '笔墨迹',
-      url: 'https://blogscn.fun/',
+      url: 'https://bimoji.cn/',
       logo: 'https://api.flowersink.com/uploads/misc/webp-image-removebg-preview-1-1795575035534-f54d68.webp',
       description: '链接博客，也保留博客本来的样子。',
       logoFit: 'contain',
