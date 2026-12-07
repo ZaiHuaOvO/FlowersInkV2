@@ -418,12 +418,21 @@ export function computeSegments(
 
   anchors.forEach((anchor) => {
     axis.runs.forEach((run, index) => {
+      // blockquote 里段落之间的换行在 DOM 中是纯空白文本节点，它的最近块级祖先
+      // 正是 blockquote 本身，于是会独自成为一个 run 混进文本轴。它是渲染空白、
+      // 不是正文：画上去的话，跨行的想法会在两段文字中间多出一行只挂着数字角标的
+      // 空白，把引用块的间距撑开。注意不能把它从轴里删掉 —— 偏移量已经写进历史锚点。
+      if (runText(run).trim() === '') {
+        return;
+      }
       const start = Math.max(anchor.startOffset, run.start) - run.start;
       const end = Math.min(anchor.endOffset, run.end) - run.start;
       if (end <= start) {
         return;
       }
       const list = byRun.get(index) ?? [];
+      // 数字角标要含待审核的总数；老接口没带 ideaCount 时回退按可见想法数
+      const count = anchor.ideaCount ?? anchor.ideas.length;
       list.push({
         start,
         end,
@@ -431,8 +440,9 @@ export function computeSegments(
         // 这段一条已通过的想法都没有（可能是别人待审核的，也可能是自己刚提交的），
         // 用更淡的虚线表示"还不能正式读"
         pendingOnly: !anchor.ideas.some((idea) => idea.isApproved),
-        // 数字角标要含待审核的总数；老接口没带 ideaCount 时回退按可见想法数
-        count: anchor.ideaCount ?? anchor.ideas.length,
+        count,
+        // 区间延伸到后面的块时，角标留给最后一段去挂
+        endingCount: anchor.endOffset <= run.end ? count : 0,
         active: anchor.active === true,
       });
       byRun.set(index, list);
@@ -457,6 +467,7 @@ function mergeSegments(segments: IdeaSegment[]): IdeaSegment[] {
       last.pendingOnly = last.pendingOnly && segment.pendingOnly;
       last.active = last.active || segment.active;
       last.count = (last.count ?? 0) + (segment.count ?? 0);
+      last.endingCount = (last.endingCount ?? 0) + (segment.endingCount ?? 0);
       segment.keys.forEach((key) => {
         if (!last.keys.includes(key)) {
           last.keys.push(key);
@@ -498,19 +509,81 @@ export function clearIdeaMarks(root: Element): void {
   root.normalize();
 }
 
-/** 同一段里相邻两条虚线间隔不超过这个字数时，视觉上合成一条连续的线 */
+/** 同一段里相邻两条虚线间隔不超过这个字数时，合成一个连续的想法单位 */
 const IDEA_MERGE_GAP = 3;
 
+/** run 文本内的偏移 → 真实的文本节点与节点内偏移 */
+function runPointAt(
+  run: IdeaRun,
+  offset: number,
+): { node: Text; offset: number } | null {
+  if (run.nodes.length === 0) {
+    return null;
+  }
+  for (let i = 0; i < run.nodes.length; i++) {
+    const node = run.nodes[i];
+    const length = node.nodeValue?.length ?? 0;
+    const start = run.prefixes[i];
+    if (offset <= start + length) {
+      return { node, offset: Math.max(0, offset - start) };
+    }
+  }
+  const last = run.nodes[run.nodes.length - 1];
+  return { node: last, offset: last.nodeValue?.length ?? 0 };
+}
+
 /**
- * 视觉合并：把同一段里「相邻且间隔 ≤ gap 个字」的虚线合成一条连续的线。
- * 只改样式不改数据——合并后的 keys 仍保留每一条锚点 id，点击时再按位置落到具体那条。
+ * run 内 [from, to) 是否跨了视觉换行。同一段落被浏览器自动折行也算跨行，
+ * 这是「单行合并、跨行不合并」的判定依据。
+ */
+function crossesLineBreak(run: IdeaRun, from: number, to: number): boolean {
+  if (to <= from) {
+    return false;
+  }
+  const start = runPointAt(run, from);
+  const end = runPointAt(run, to);
+  if (!start || !end) {
+    return false;
+  }
+
+  const doc = run.el.ownerDocument;
+  if (typeof doc.createRange !== 'function') {
+    return false;
+  }
+  const range = doc.createRange();
+  try {
+    range.setStart(start.node, start.offset);
+    range.setEnd(end.node, end.offset);
+  } catch {
+    return false;
+  }
+
+  const rects = Array.from(range.getClientRects()).filter(
+    (rect) => rect.height > 0,
+  );
+  if (rects.length <= 1) {
+    return false;
+  }
+  // 用「最大行高的一半」当阈值：同一行里的上下标等小偏移不算换行
+  const maxHeight = Math.max(...rects.map((rect) => rect.height));
+  const minTop = Math.min(...rects.map((rect) => rect.top));
+  const maxTop = Math.max(...rects.map((rect) => rect.top));
+  return maxTop - minTop > maxHeight * 0.5;
+}
+
+/**
+ * 内容合并：把同一段里「相邻、间隔 ≤ gap 个字、且在同一视觉行」的虚线
+ * 合成一个连续的想法单位。合并后 keys 保留每一条锚点 id，
+ * 点击这一整条虚线时按整组展示想法，不再按点击位置拆开。
  * active（浮窗正对着的临时高亮）不参与合并。
  */
 function mergeCloseSegments(
   segments: IdeaSegment[],
+  run: IdeaRun,
   gap: number,
 ): IdeaSegment[] {
   const sorted = [...segments].sort((a, b) => a.start - b.start);
+  const runLength = run.end - run.start;
   const merged: IdeaSegment[] = [];
 
   for (const segment of sorted) {
@@ -521,15 +594,22 @@ function mergeCloseSegments(
       !segment.active &&
       segment.start - last.end <= gap
     ) {
-      last.end = Math.max(last.end, segment.end);
-      last.pendingOnly = last.pendingOnly && segment.pendingOnly;
-      last.count = (last.count ?? 0) + (segment.count ?? 0);
-      segment.keys.forEach((key) => {
-        if (!last.keys.includes(key)) {
-          last.keys.push(key);
-        }
-      });
-      continue;
+      // 多取边界两侧各一个字来判断：只量间隔本身会漏掉「间隔正好从新行开始」的情况
+      const from = Math.max(0, last.end - 1);
+      const to = Math.min(runLength, segment.start + 1);
+      if (!crossesLineBreak(run, from, to)) {
+        last.end = Math.max(last.end, segment.end);
+        last.pendingOnly = last.pendingOnly && segment.pendingOnly;
+        last.count = (last.count ?? 0) + (segment.count ?? 0);
+        last.endingCount =
+          (last.endingCount ?? 0) + (segment.endingCount ?? 0);
+        segment.keys.forEach((key) => {
+          if (!last.keys.includes(key)) {
+            last.keys.push(key);
+          }
+        });
+        continue;
+      }
     }
     merged.push({ ...segment, keys: [...segment.keys] });
   }
@@ -553,10 +633,19 @@ export function renderIdeaMarks(
       return;
     }
 
-    // 视觉合并：间隔 ≤3 个字的虚线合成一条；总数仍按原始所有想法算
-    const visual = mergeCloseSegments(list, IDEA_MERGE_GAP);
-    const runTotal = list.reduce((sum, seg) => sum + (seg.count ?? 0), 0);
-    const lastEnd = Math.max(...visual.map((seg) => seg.end));
+    // 内容合并：间隔 ≤3 个字且在同一视觉行的虚线合成一个想法单位；
+    // 总数仍按原始所有想法算
+    const visual = mergeCloseSegments(list, run, IDEA_MERGE_GAP);
+    // 角标只数「在本块内结束」的想法：跨块的想法留到最后一块再挂，
+    // 否则一条跨两行的想法会在每行末尾各出现一次数字
+    const closing = visual.filter((seg) => (seg.endingCount ?? 0) > 0);
+    const badgeEnd = closing.length
+      ? Math.max(...closing.map((seg) => seg.end))
+      : -1;
+    const badgeTotal = closing.reduce(
+      (sum, seg) => sum + (seg.endingCount ?? 0),
+      0,
+    );
 
     // 从右往左处理：splitText 不会影响已处理过的右侧偏移
     [...visual]
@@ -570,7 +659,7 @@ export function renderIdeaMarks(
           classNames.push(IDEA_MARK_PENDING_CLASS);
         }
         const className = classNames.join(' ');
-        const isLastSegment = segment.end === lastEnd;
+        const isBadgeSegment = segment.end === badgeEnd;
 
         let cursor = 0;
         run.nodes.forEach((node) => {
@@ -614,11 +703,11 @@ export function renderIdeaMarks(
           mark.appendChild(target);
 
           // 角标只挂在整段话最后一个想法的虚线末尾，数量是这段话的想法总数
-          if (isLastSegment && to === segment.end && runTotal > 0) {
+          if (isBadgeSegment && to === segment.end && badgeTotal > 0) {
             const count = ownerDocument.createElement('span');
             count.className = IDEA_COUNT_CLASS;
-            count.textContent = String(runTotal);
-            count.setAttribute('title', `这段话一共有 ${runTotal} 个想法`);
+            count.textContent = String(badgeTotal);
+            count.setAttribute('title', `这段话一共有 ${badgeTotal} 个想法`);
             mark.appendChild(count);
           }
         });

@@ -79,6 +79,11 @@ export interface IdeaSegment {
   pendingOnly: boolean;
   /** 这段覆盖的全部想法数（含待审核），虚线上的数字角标用它 */
   count: number;
+  /**
+   * 其中「区间在本块内结束」的想法数。
+   * 一条想法跨了两个块时，前一个块不该再挂角标，否则两行末尾都会出现同一个数字。
+   */
+  endingCount: number;
   /** 浮窗正对着这一段，高亮出来 */
   active: boolean;
 }

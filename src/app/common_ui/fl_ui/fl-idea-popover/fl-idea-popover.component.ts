@@ -81,6 +81,11 @@ export class FlIdeaPopoverComponent implements OnChanges, OnInit {
   @Input({ required: true }) articleId!: number | string;
   /** 要批注的区间；新选区和已有虚线用同一种结构 */
   @Input({ required: true }) anchor!: IdeaAnchorPayload;
+  /**
+   * 浮窗里展示的原文。相邻想法合并成一个单位后，展示的是「A…C」整段；
+   * 提交新想法仍用 `anchor`（后端只允许挂在已有区间上，不能提交合并区间）
+   */
+  @Input() quoteText = '';
   @Input() ideas: Idea[] = [];
   /** 这段上存在（别人的）待审核想法，想法列表为空时也要说清楚为什么 */
   @Input() hasPending = false;

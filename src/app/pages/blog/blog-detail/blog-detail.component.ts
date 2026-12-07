@@ -168,6 +168,8 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
   /** 浮窗：查看某段的想法 + 写想法 */
   popover: {
     anchor: IdeaAnchorPayload;
+    /** 浮窗里展示的原文；合并后的想法单位会展示「A…C」整段 */
+    quoteText: string;
     ideas: Idea[];
     hasPending: boolean;
     keyIds: number[];
@@ -919,6 +921,15 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
         this.syncWriteButton();
       });
 
+    // 合并分组依赖当前行宽（同一段自动折行也算跨行），窗口尺寸变化后重新算一次
+    fromEvent(window, 'resize')
+      .pipe(debounceTime(200), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.ideasEnabled && this.ideaAnchors.length > 0) {
+          this.tryRenderIdeas();
+        }
+      });
+
     this.bindPopoverReposition();
   }
 
@@ -1192,30 +1203,28 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
     anchorEl: Element | null,
     targetRect?: DOMRect,
   ): void {
-    this.showPopover({
-      anchor: this.toAnchorPayload(anchor),
-      ideas: anchor.ideas,
-      hasPending: anchor.hasPending,
-      keyIds: [anchor.id],
+    this.showIdeaGroup(this.anchorGroup(anchor), {
       // 走到这里都是「本来就想写」的场景（选区撞上已有区间、移动端点段落）
       composing: true,
-      ...this.placePopover(undefined, targetRect),
       anchorEl,
+      targetRect,
+      // 选区撞上的是哪条，新想法就写回哪条
+      primaryAnchor: anchor,
     });
   }
 
   private openPopoverForMark(mark: Element, event?: MouseEvent): void {
     this.closeLinkChoice();
-    const keys = (mark.getAttribute(IDEA_KEY_ATTRIBUTE) ?? '')
-      .split(',')
-      .map((value) => Number(value))
-      .filter((value) => Number.isFinite(value));
-
-    this.openPopoverForKeys(
-      keys,
-      mark.getBoundingClientRect(),
-      event ? { x: event.clientX, y: event.clientY } : null,
-      mark,
+    this.showIdeaGroup(
+      this.ideaAnchors.filter((anchor) =>
+        this.parseIdeaKeys(mark).includes(anchor.id),
+      ),
+      {
+        composing: false,
+        anchorEl: mark,
+        targetRect: mark.getBoundingClientRect(),
+        point: event ? { x: event.clientX, y: event.clientY } : null,
+      },
     );
   }
 
@@ -1225,39 +1234,104 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
     point: { x: number; y: number } | null,
     anchorEl: Element | null,
   ): void {
-    const matched = this.ideaAnchors.filter((anchor) =>
-      keys.includes(anchor.id),
+    this.showIdeaGroup(
+      this.ideaAnchors.filter((anchor) => keys.includes(anchor.id)),
+      { composing: false, anchorEl, targetRect, point },
     );
-    if (matched.length === 0) return;
+  }
 
-    // 视觉合并后一个 mark 可能覆盖多条想法：优先按点击位置落到具体那一条
-    let targets = matched;
-    if (matched.length > 1 && point) {
-      const offset = this.globalOffsetAtPoint(point.x, point.y);
+  private parseIdeaKeys(mark: Element): number[] {
+    return (mark.getAttribute(IDEA_KEY_ATTRIBUTE) ?? '')
+      .split(',')
+      .map((value) => Number(value))
+      .filter((value) => Number.isFinite(value));
+  }
+
+  /**
+   * 找出一条虚线覆盖的整组锚点。
+   * 相邻想法已经合并成一个内容单位，从选区撞上已有区间进来时，
+   * 也应该看到整组想法，而不是只看到被选中的那一条。
+   */
+  private anchorGroup(anchor: IdeaAnchor): IdeaAnchor[] {
+    const container = this.ideaContainer();
+    if (!container) return [anchor];
+
+    const marks = Array.from(
+      container.querySelectorAll(`mark[${IDEA_KEY_ATTRIBUTE}]`),
+    );
+    for (const mark of marks) {
+      const keys = this.parseIdeaKeys(mark);
+      if (!keys.includes(anchor.id)) continue;
+      return this.ideaAnchors
+        .filter((item) => keys.includes(item.id))
+        .sort((a, b) => a.startOffset - b.startOffset);
+    }
+    return [anchor];
+  }
+
+  /**
+   * 展示一个想法单位。同一行相邻、间隔 ≤3 字的几条想法已经被虚线合并，
+   * 点这条线上的任何位置都展示整组想法；写新想法时仍归到点击处那条锚点。
+   */
+  private showIdeaGroup(
+    group: IdeaAnchor[],
+    options: {
+      composing: boolean;
+      anchorEl: Element | null;
+      targetRect?: DOMRect;
+      point?: { x: number; y: number } | null;
+      primaryAnchor?: IdeaAnchor;
+    },
+  ): void {
+    if (group.length === 0) return;
+
+    const sorted = [...group].sort((a, b) => a.startOffset - b.startOffset);
+    let primary =
+      sorted.find((anchor) => anchor.id === options.primaryAnchor?.id) ??
+      sorted[0];
+    if (sorted.length > 1 && options.point) {
+      const offset = this.globalOffsetAtPoint(
+        options.point.x,
+        options.point.y,
+      );
       if (offset !== null) {
-        const hit = matched.filter(
+        const hit = sorted.find(
           (anchor) =>
             anchor.startOffset <= offset && offset < anchor.endOffset,
         );
-        if (hit.length > 0) {
-          targets = hit;
+        if (hit) {
+          primary = hit;
         }
-        // 点在两条想法的间隙上：不落到任何一条，保持展示合并后的全部
       }
     }
 
-    const first = targets[0];
+    const merged = this.mergedAnchorPayload(sorted);
     this.showPopover({
-      // 从已有虚线写想法时沿用这条线索原本的区间，后端据此把想法并进同一处
-      anchor: this.toAnchorPayload(first),
-      ideas: targets.flatMap((anchor) => anchor.ideas),
-      hasPending: targets.some((anchor) => anchor.hasPending),
-      keyIds: targets.map((anchor) => anchor.id),
-      // 点虚线是「先看看别人写了什么」，表单收起来
-      composing: false,
-      ...this.placePopover(undefined, targetRect),
-      anchorEl,
+      anchor: this.toAnchorPayload(primary),
+      quoteText: merged.anchorText,
+      highlightAnchor: merged,
+      ideas: sorted.flatMap((anchor) => anchor.ideas),
+      hasPending: sorted.some((anchor) => anchor.hasPending),
+      keyIds: sorted.map((anchor) => anchor.id),
+      composing: options.composing,
+      ...this.placePopover(undefined, options.targetRect),
+      anchorEl: options.anchorEl,
     });
+  }
+
+  /** 把一组相邻锚点合成「A…C」整段，用于浮窗原文与正文高亮 */
+  private mergedAnchorPayload(group: IdeaAnchor[]): IdeaAnchorPayload {
+    const start = Math.min(...group.map((anchor) => anchor.startOffset));
+    const end = Math.max(...group.map((anchor) => anchor.endOffset));
+    return {
+      startOffset: start,
+      endOffset: end,
+      anchorText:
+        this.axis?.text.slice(start, end) ??
+        group.map((anchor) => anchor.anchorText).join(''),
+      prefix: group[0].prefix ?? '',
+      suffix: group[group.length - 1].suffix ?? '',
+    };
   }
 
   // ---- 「看想法 / 打开链接」二选一气泡 ----
@@ -1419,6 +1493,8 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private showPopover(state: {
     anchor: IdeaAnchorPayload;
+    quoteText?: string;
+    highlightAnchor?: IdeaAnchorPayload;
     ideas: Idea[];
     hasPending: boolean;
     keyIds: number[];
@@ -1431,6 +1507,7 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
     this.popoverAnchorEl = state.anchorEl;
     this.popover = {
       anchor: state.anchor,
+      quoteText: state.quoteText ?? state.anchor.anchorText,
       ideas: state.ideas,
       hasPending: state.hasPending,
       keyIds: state.keyIds,
@@ -1441,7 +1518,8 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
       composing: this.isMobile ? false : state.composing,
     };
     this.popoverReady = false;
-    this.setPendingHighlight(state.anchor);
+    // 高亮整组合并后的区间，而不是只高亮点击处那一条
+    this.setPendingHighlight(state.highlightAnchor ?? state.anchor);
     this.tryRenderIdeas();
     setTimeout(() => {
       this.popoverReady = true;
@@ -1639,11 +1717,19 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }
       matched.hasPending = true;
+      // 提交后仍保持整组展示：新想法可能落在组内任意一条锚点上
+      const groupKeys = [...current.keyIds];
+      if (!groupKeys.includes(matched.id)) {
+        groupKeys.push(matched.id);
+      }
+      const group = this.ideaAnchors
+        .filter((anchor) => groupKeys.includes(anchor.id))
+        .sort((a, b) => a.startOffset - b.startOffset);
       this.popover = {
         ...current,
-        ideas: matched.ideas,
-        hasPending: true,
-        keyIds: [matched.id],
+        ideas: group.flatMap((anchor) => anchor.ideas),
+        hasPending: group.some((anchor) => anchor.hasPending),
+        keyIds: groupKeys,
       };
     } else {
       // 后端新开了一条区间线索：本地补一条，偏移与提交的 payload 一致
