@@ -5,8 +5,26 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 508,
+  "total": 510,
   "records": [
+    {
+      "uid": "027931d",
+      "type": "fix",
+      "date": "2026-12-07",
+      "desc": "修复引用块里跨行写想法时，两行之间多出一行角标的问题",
+      "important": false,
+      "repo": "site",
+      "sha": "027931d7628bb6509cef3b9f84105a73be6bd307"
+    },
+    {
+      "uid": "027931d",
+      "type": "fix",
+      "date": "2026-12-07",
+      "desc": "相邻想法只在同一行合并，跨行不再连成一条虚线",
+      "important": false,
+      "repo": "site",
+      "sha": "027931d7628bb6509cef3b9f84105a73be6bd307"
+    },
     {
       "uid": "984a2fa",
       "type": "chore",
