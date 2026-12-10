@@ -1,7 +1,7 @@
 <div class="welcome" nz-flex [nzVertical]="true" nzAlign="center">
   <!-- Hero 欢迎区 — 全屏无框 -->
   <section class="hero" id="hero-section" [class.hero--a]="heroPlan === 'a'" [class.hero--b]="heroPlan === 'b'"
-    [class.hero--settled]="heroSettled">
+    [class.hero--c]="heroPlan === 'c'" [class.hero--settled]="heroSettled">
     <!-- 临时公告：只在时间窗口内出现，样式刻意克制 -->
     @if (announcement) {
     <div class="hero-announcement" @SlowUp>
@@ -9,7 +9,7 @@
         (open)="openAnnouncement()"></flower-announcement-card>
     </div>
     }
-    <!-- 入场动画交给各元素自己的 CSS 动画（见 welcome.component.css 末尾的 .hero--a / .hero--b），
+    <!-- 入场动画交给各元素自己的 CSS 动画（见 welcome.component.css 末尾的 .hero--a / .hero--b / .hero--c），
          这里不再整块 @SlowUp —— 整块动的话就没有「一个一个进场」的层次了 -->
     <div class="hero-body" #heroBody nz-flex nzJustify="center" nzAlign="center"
       [nzGap]="isMobile ? 'small' : 'large'">
@@ -32,7 +32,32 @@
       <div class="hero-text" #heroText nz-flex [nzVertical]="true" [nzGap]="isMobile ? 'small' : 'middle'">
         <h1 class="hero-title">
           <span class="hero-title-line1">喵呜喵呜，你好呀<span class="hero-emoji">ฅ•ω•ฅ</span></span>
-          <span class="hero-title-line2">欢迎来到<span class="hero-title-highlight">花墨</span></span>
+          <span class="hero-title-line2">欢迎来到<span class="hero-title-highlight">花墨
+              <!-- 方案 C：从高亮下划线右端长出的短枝，花停在前一行文字的右端 -->
+              @if (heroPlan === 'c') {
+              <svg class="hero-title-plant" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+                <path class="ink-stem" pathLength="1"
+                  d="M 2 90 C 28 90, 52 86, 66 70 C 76 58, 82 42, 90 26" />
+                <g class="ink-leaf ink-leaf--a" style="--fi-ink-spin: -20deg">
+                  <path class="ink-leaf-shape" d="M 40 84 C 46 91, 56 94, 66 92 C 60 86, 51 83, 40 84 Z" />
+                  <path class="ink-leaf-vein" d="M 42 85 C 49 88, 56 90, 62 90" />
+                </g>
+                <g class="ink-leaf ink-leaf--b" style="--fi-ink-spin: 24deg">
+                  <path class="ink-leaf-shape" d="M 62 70 C 70 61, 82 55, 94 54 C 87 64, 75 70, 62 70 Z" />
+                  <path class="ink-leaf-vein" d="M 64 68 C 73 62, 82 58, 89 56" />
+                </g>
+                <!-- 枝头小花：五片很简单的花瓣，绽开后停住 -->
+                <g class="ink-bloom">
+                  <ellipse cx="90" cy="12" rx="5.5" ry="8.5" />
+                  <ellipse cx="90" cy="12" rx="5.5" ry="8.5" transform="rotate(72 90 26)" />
+                  <ellipse cx="90" cy="12" rx="5.5" ry="8.5" transform="rotate(144 90 26)" />
+                  <ellipse cx="90" cy="12" rx="5.5" ry="8.5" transform="rotate(216 90 26)" />
+                  <ellipse cx="90" cy="12" rx="5.5" ry="8.5" transform="rotate(288 90 26)" />
+                  <circle class="ink-bloom-core" cx="90" cy="26" r="3.5" />
+                </g>
+              </svg>
+              }
+            </span></span>
         </h1>
         <p class="hero-subtitle">一只编程咪娘的博客 · 日常</p>
         <div class="hero-stats" [class.loaded]="heroSettled && !numLoading" nz-flex nzWrap="wrap" nzGap="small">

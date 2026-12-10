@@ -29,20 +29,26 @@ import { RssComponent } from '../../components/website/svg/rss/rss.component';
  * 新增方案：这里加名字，welcome.component.css 里补一个 .hero--<名字> 块，
  * 两块之间互不干涉，同一时刻只有一个 .hero--* 生效。
  */
-const HERO_PLANS = ['a', 'b'] as const;
+const HERO_PLANS = ['a', 'b', 'c'] as const;
 type HeroPlan = (typeof HERO_PLANS)[number];
 
 /** 方案 B 的 hero 动画收尾时刻（ms）：擦字到 0.86s 结束，这里留一点缓冲 */
 const HERO_B_SETTLE_MS = 900;
+/** 方案 C 的墨线、花苞到 0.98s 画完，留一点缓冲再放数据与按钮 */
+const HERO_C_SETTLE_MS = 1000;
 
 /**
  * 各方案从页面出现到 hero 动画收尾要等多久（ms）：数据与按钮在这之后才进场，
  * 0 表示这套方案没有「等动画」这一段。新增方案时在这里补一条。
  */
-const HERO_SETTLE_MS: Record<HeroPlan, number> = { a: 0, b: HERO_B_SETTLE_MS };
+const HERO_SETTLE_MS: Record<HeroPlan, number> = {
+  a: 0,
+  b: HERO_B_SETTLE_MS,
+  c: HERO_C_SETTLE_MS,
+};
 
 /**
- * 随机取一套方案；地址带上 ?hero=a / ?hero=b 时锁定那一种，
+ * 随机取一套方案；地址带上 ?hero=a / ?hero=b / ?hero=c 时锁定那一种，
  * 方便本地反复对照同一套动画（不写就是随机）。
  */
 function pickHeroPlan(): HeroPlan {
@@ -171,9 +177,9 @@ export class WelcomeComponent implements OnInit {
       },
     });
 
-    // 方案 B 里数据与按钮要等 hero 收尾才进场；用计时而不是 CSS 延迟，
+    // 方案 B / C 里数据与按钮要等 hero 收尾才进场；用计时而不是 CSS 延迟，
     // 这样接口慢也只是晚一点淡入，不会在等待之上再叠一层。
-    // 开了「减少动态效果」时不摆这 0.9s 的架子，直接全部就位。
+    // 开了「减少动态效果」时不摆这一段等待，直接全部就位。
     const settleMs = HERO_SETTLE_MS[this.heroPlan];
     if (settleMs) {
       const reduced = !!this.document.defaultView?.matchMedia(
