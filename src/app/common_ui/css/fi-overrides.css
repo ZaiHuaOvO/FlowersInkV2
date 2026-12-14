@@ -125,7 +125,7 @@ nz-content {
 }
 
 .mobile-drawer .ant-drawer-content-wrapper {
-  box-shadow: 4px 0 24px rgba(58, 39, 22, 0.16);
+  box-shadow: var(--fi-shadow);
 }
 
 /* Hide the drawer header nz-title template since we have our own */
@@ -244,4 +244,252 @@ nz-content {
 
 .ant-message .ant-message-custom-content.ant-message-error .anticon {
   color: var(--fi-danger);
+}
+
+/* ===== 主题化：CDK overlay 与常用 ng-zorro 组件 =====
+   overlay 内容被 portal 到 body 下，组件作用域样式够不着，
+   所以背景 / 描边 / 文字 / 遮罩统一在这里跟随 --fi-* token。 */
+
+/* 遮罩 */
+.ant-modal-mask,
+.ant-drawer-mask,
+.ant-image-preview-mask,
+.cdk-overlay-backdrop.cdk-overlay-dark-backdrop {
+  background: var(--fi-mask);
+}
+
+/* 弹窗（点滴 / 游戏详情用 !important 设成透明，这里不会覆盖它们） */
+.ant-modal-content,
+.ant-modal-header,
+.ant-modal-footer {
+  background: var(--fi-bg-elevated);
+  color: var(--fi-text);
+}
+
+.ant-modal-header {
+  border-bottom-color: var(--fi-border);
+}
+
+.ant-modal-footer {
+  border-top-color: var(--fi-border);
+}
+
+.ant-modal-title {
+  color: var(--fi-text-heading);
+}
+
+.ant-modal-body {
+  color: var(--fi-text);
+}
+
+.ant-modal-close {
+  color: var(--fi-text-muted);
+}
+
+.ant-modal-close:hover {
+  background: var(--fi-surface-soft);
+  color: var(--fi-text);
+}
+
+.ant-modal-confirm .ant-modal-confirm-title {
+  color: var(--fi-text-heading);
+}
+
+.ant-modal-confirm .ant-modal-confirm-content {
+  color: var(--fi-text);
+}
+
+/* 抽屉 */
+.ant-drawer-content,
+.ant-drawer-body {
+  background: var(--fi-surface);
+  color: var(--fi-text);
+}
+
+.ant-drawer-header {
+  background: var(--fi-surface);
+  border-bottom-color: var(--fi-border);
+}
+
+.ant-drawer-title {
+  color: var(--fi-text-heading);
+}
+
+/* 下拉菜单 */
+.ant-dropdown-menu {
+  background: var(--fi-bg-elevated);
+  box-shadow: var(--fi-shadow);
+}
+
+.ant-dropdown-menu-item {
+  color: var(--fi-text);
+}
+
+.ant-dropdown-menu-item:hover,
+.ant-dropdown-menu-item-active {
+  background: var(--fi-surface-soft);
+}
+
+.ant-dropdown-menu-item-selected {
+  background: var(--fi-primary-outline);
+  color: var(--fi-primary);
+}
+
+.ant-dropdown-menu-item-disabled {
+  color: var(--fi-form-disabled-text);
+}
+
+.ant-dropdown-menu-item-divider,
+.ant-dropdown-menu-item-group-title {
+  color: var(--fi-text-muted);
+}
+
+.ant-dropdown-menu-item-divider {
+  background: var(--fi-border);
+}
+
+/* 下拉选择（当前主站未用 nz-select，样式先随 token 备好） */
+.ant-select-item {
+  color: var(--fi-text);
+}
+
+.ant-select-item-option-active:not(.ant-select-item-option-disabled),
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background: var(--fi-surface-soft);
+}
+
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  color: var(--fi-primary);
+  font-weight: var(--fi-font-weight-semibold);
+}
+
+/* 即时提示（富内容浮层；普通文字用 flTooltip） */
+.ant-tooltip-inner {
+  background: var(--fi-tip-bg);
+  color: var(--fi-tip-fg);
+  box-shadow: var(--fi-shadow-soft);
+}
+
+.ant-tooltip-arrow-content::before {
+  background: var(--fi-tip-bg);
+}
+
+/* 气泡：表情选择器、段落想法 */
+.ant-popover-inner {
+  background: var(--fi-bg-elevated);
+  box-shadow: var(--fi-shadow);
+}
+
+.ant-popover-title {
+  color: var(--fi-text-heading);
+  border-bottom-color: var(--fi-border);
+}
+
+.ant-popover-inner-content {
+  color: var(--fi-text);
+}
+
+.ant-popover-arrow-content::before {
+  background: var(--fi-bg-elevated);
+}
+
+/* 图片预览 */
+.ant-image-preview-operations {
+  background: color-mix(in srgb, var(--fi-bg-elevated) 82%, transparent);
+  color: var(--fi-text);
+}
+
+.ant-image-preview-operations .anticon {
+  color: var(--fi-text);
+}
+
+/* 骨架屏 */
+.ant-skeleton-content .ant-skeleton-title,
+.ant-skeleton-content .ant-skeleton-paragraph > li {
+  background: linear-gradient(
+    90deg,
+    var(--fi-surface-soft) 25%,
+    var(--fi-surface) 37%,
+    var(--fi-surface-soft) 63%
+  );
+}
+
+/* 排版 */
+.ant-typography {
+  color: var(--fi-text);
+}
+
+.ant-typography h1,
+.ant-typography h2,
+.ant-typography h3,
+.ant-typography h4,
+.ant-typography h5,
+.ant-typography h6 {
+  color: var(--fi-text-heading);
+}
+
+/* 页内目录（锚点） */
+.ant-anchor {
+  color: var(--fi-text);
+}
+
+.ant-anchor-link-title {
+  color: var(--fi-text-muted);
+}
+
+.ant-anchor-link-title-active {
+  color: var(--fi-primary);
+}
+
+.ant-anchor-ink::before {
+  background-color: var(--fi-border);
+}
+
+.ant-anchor-ink-ball {
+  background-color: var(--fi-surface);
+  border-color: var(--fi-primary);
+}
+
+/* 卡片头部 / 元信息 */
+.ant-card-head {
+  color: var(--fi-text-heading);
+  border-bottom-color: var(--fi-border);
+}
+
+.ant-card-meta-title {
+  color: var(--fi-text-heading);
+}
+
+.ant-card-meta-description {
+  color: var(--fi-text-muted);
+}
+
+/* 分页（当前列表多为自定义加载，样式先随 token 备好） */
+.ant-pagination-item {
+  background: var(--fi-surface);
+  border-color: var(--fi-border);
+}
+
+.ant-pagination-item a {
+  color: var(--fi-text);
+}
+
+.ant-pagination-item-active {
+  background: var(--fi-primary-outline);
+  border-color: var(--fi-primary);
+}
+
+.ant-pagination-item-active a {
+  color: var(--fi-primary);
+}
+
+.ant-pagination-prev button,
+.ant-pagination-next button,
+.ant-pagination-jump-prev button,
+.ant-pagination-jump-next button {
+  color: var(--fi-text-muted);
+}
+
+.ant-pagination-disabled button {
+  color: var(--fi-form-disabled-text);
 }

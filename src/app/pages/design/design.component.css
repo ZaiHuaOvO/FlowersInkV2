@@ -132,6 +132,86 @@
   color: var(--fi-text-heading);
 }
 
+/* ── 明暗主题对照 ─────────────────────────────────── */
+
+.ds-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fi-space-4);
+}
+
+/* 容器自身就是一块主题表面：底色与文字来自它被强制的那套 token */
+.ds-theme-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  padding: var(--fi-space-4);
+  border: 1px solid var(--fi-border);
+  border-radius: var(--fi-radius-md);
+  background: var(--fi-bg-page);
+  color: var(--fi-text);
+}
+
+.ds-theme-preview__label {
+  font-weight: var(--fi-font-weight-semibold);
+}
+
+.ds-theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-2);
+  padding: var(--fi-space-4);
+  border: 1px solid var(--fi-border);
+  border-radius: var(--fi-radius-md);
+  background: var(--fi-surface);
+  box-shadow: var(--fi-shadow-soft);
+}
+
+.ds-theme-card__title {
+  margin: 0;
+  font-size: var(--fi-font-size-lg);
+  font-weight: var(--fi-font-weight-semibold);
+  color: var(--fi-text-heading);
+}
+
+.ds-theme-card__body {
+  margin: 0;
+  font-size: var(--fi-font-size-md);
+  line-height: var(--fi-line-height-normal);
+  color: var(--fi-text-body);
+}
+
+.ds-theme-card__caption {
+  margin: 0;
+  font-size: var(--fi-font-size-sm);
+  color: var(--fi-text-caption);
+}
+
+.ds-theme-card__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--fi-space-2);
+}
+
+.ds-theme-swatches {
+  display: flex;
+  gap: var(--fi-space-1);
+}
+
+.ds-theme-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--fi-radius-xs);
+  border: 1px solid var(--fi-border);
+}
+
+@media (max-width: 768px) {
+  .ds-theme-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ── 通用示例容器 ─────────────────────────────────── */
 
 .ds-demo-row {

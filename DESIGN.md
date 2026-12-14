@@ -20,6 +20,7 @@
 8. **状态要齐**：hover / focus-visible / active / disabled / loading / empty / error。缺状态比缺样式更严重。
 9. **键盘与触屏同等对待**：可点元素必须是 `<button>`/`<a>`，或带 `role` + `tabindex` + Enter/Space 处理；移动端主操作触控目标 ≥ 44px。
 10. **尊重 `prefers-reduced-motion`**：新增位移/循环动画不得绕过 `fi-base.css` 的兜底；Angular 触发器的减少动态在 `app.config.ts` 里处理。
+11. **两套主题，只有两套**：明亮 / 暗色，默认明亮。主题由根元素 `data-theme="light|dark"` 驱动，颜色 token 在 `fi-tokens.css` 的两套根选择器里成对维护。页面里**不许**写 `[data-theme]` 私有覆盖，也不许建第二套主题类名。
 
 ---
 
@@ -46,6 +47,18 @@
 - **表面三层**：页面底（`--fi-bg-page`）→ 容器/卡片（`--fi-surface` / `--fi-card-bg`）→ 浮层（`--fi-bg-elevated`）。三者当前同色，靠边框与阴影区分层级，**不要靠再加一层更深的背景**。
 - **状态不能只靠颜色**：成功/失败/待审必须同时有文字或图标。
 - 对比度底线：正文 ≥ 4.5:1，大字号 ≥ 3:1。占位符当前 3.18:1，是已知的、可接受的下限，不要再降低。
+
+### 2.1 明亮与暗色
+
+- 两套主题共用同一组 `--fi-*` 名，只在 `:root`（明亮）与 `:root[data-theme='dark']`（暗色）里给不同的值；`/design` 的 `[data-fi-preview-theme]` 容器复用同一组定义，只作用于预览块。任何页面/组件都通过 `var()` 取值，不感知当前主题。
+- 暗色方向：暖石墨 / 深咖啡灰页面底 + 柔和羊皮纸文字 + 低饱和琥珀棕主色。比例约 70–80% 页面底、15–25% 表面层、少量品牌强调。
+- 禁止纯 `#000000` 页面底与纯 `#FFFFFF` 正文色；暗色底用 `--fi-bg-page`，正文用 `--fi-text`。
+- `--fi-text-inverse` 表示「压在品牌色/主色实底上的反白文字」，不是「浅色主题里的白字」。明亮下是奶油白，暗色下是深棕黑，暗色正文不要拿它当文字色。
+- 图片、Logo、插画不跟随反色：素材自带的白底或深色线条在暗色下保持原样，必要时补容器底色（`--fi-surface`）；**禁止 `filter: invert()` 或整体反色**。
+- 主题切换只改根元素属性并持久化到 `localStorage['fi-theme']`；首屏由 `index.html` 内联脚本在样式之前落属性，避免闪白 / 闪黑。
+- `meta[name="theme-color"]` 跟随 `--fi-bg-page`；根部 `color-scheme` 由主题块声明，滚动条、表单控件与系统界面随主题走。
+- 切换用 View Transitions 做整页圆形揭示：从开关位置展开新主题快照，`--fi-motion-reveal`（520ms）；不支持 View Transitions 时回退到 240ms 颜色过渡；`prefers-reduced-motion: reduce` 下瞬切。
+- CDK / ng-zorro 浮层挂在 `body`，主题覆盖一律写在全局 `fi-overrides.css`，不要试图在组件封装里穿透。
 
 ---
 
@@ -84,6 +97,7 @@
 | `fl-comment-*` | 评论区（内容 / 卡片 / 编辑器 / 看板） | 样式集中在 `comment.css`，三处渲染共用一套 |
 | 时间轴 / 切换条 / 圆点 | `.fi-simple-timeline` / `.fi-tab-bar` / `.fi-dots` | 圆点跟随主色；切换条需可键盘操作 |
 
+- 主题开关：页头桌面端与移动端导航都提供真实 `<button>`，44×44 热区，带 `aria-label` 与 `aria-pressed`；明亮显示月亮、暗色显示太阳，Enter / Space 可切换且无需刷新。移动端紧邻导航按钮，按钮本身不画边框，hover 只变底色与图标色。`/design` 的「主题」章节用真实 token 与组件并排展示两套主题。
 - 触控目标：主操作按钮与输入框移动端 ≥ 44px；图标小按钮视觉可小，热区必须放大。
 - 焦点环：全局 `:focus-visible` 给 `a/button/summary/[role=button]/[tabindex]` 与 ng-zorro 控件；自定义组件若 `outline: 0`，必须补 `box-shadow` 环。
 - 加载：全站统一 `nz-spin` + 「死机」动图；页面级加载加 `[nzDelay]="600"`，避免一闪而过。
@@ -101,6 +115,7 @@
 - 不做：滚动揭示（会推迟已加载内容的可见时间）、无限环境动画（现有 4 个已足够）、纯装饰弹跳。
 - 回弹曲线（`cubic-bezier(0.34,1.56,0.64,1)`）**只用于「弹出来」的语义**：想法气泡、点赞爆发。其他地方用 `--fi-ease-standard`。
 - 循环/位移动画必须被 `fi-base.css` 的 `prefers-reduced-motion` 覆盖；Angular 侧的减少动态由 `app.config.ts` 关闭。
+- 主题切换是整页圆形揭示，不做逐元素颜色过渡；不要在单个组件里再加一套 `[data-theme]` 动画。
 
 ---
 
@@ -128,8 +143,12 @@
 | 例外 | 原因 | 处理 |
 |---|---|---|
 | Inter 字体 | 有意选定并自托管（14 片中文按用字切分），换掉会重新引入外链与阻塞 | `overused-font` 忽略 |
-| 奶油底 `#fff8f3` | 品牌底色，不是模板化米色 | `cream-palette` 忽略 |
-| 棕金主色 `#8b5a2b` | 唯一品牌色 | `ai-color-palette` 忽略 |
+| 明亮主题奶油底 `#fff8f3` | 品牌底色，不是模板化米色；暗色对应暖石墨 token，不是同一组值 | `cream-palette` 忽略 |
+| 明亮主题棕金主色 `#8b5a2b` | 唯一品牌色；暗色对应低饱和琥珀棕 token | `ai-color-palette` 忽略 |
+| 代码块 Prism 语法配色 | 代码块在两套主题下都保持深色代码面板，语法 token 色固定，不随主题改变 | 固定值例外，不检测 |
+| 媒体黑色遮罩 / 投影 | 图片悬停遮罩与媒体元素上的黑色半透明阴影属于内容层效果，不参与主题 | 允许 `rgba(0,0,0,…)` |
+| 永久图标（forever）品牌蓝 `#2594FF` | 品牌标识原色，不随主题反色 | 保留 |
+| 主题启动常量 | `index.html` 首屏脚本与 `ThemeService` 需要样式加载前的 `theme-color` 兜底值 | 只允许这两处，不得扩散 |
 | 引用块左侧粗描边 | Markdown 引用的经典表达（VitePress / Typora 取向），全站仅此一处语义 | `side-tab` 忽略 |
 | 想法气泡回弹、点赞爆发 | 有明确的「弹出」语义，不是装饰 | `bounce-easing` 局部忽略 |
 | Markdown 图片默认 70% 宽 | 文章排版决定，正文可显式覆盖 | 不处理 |
@@ -149,7 +168,7 @@
 3. 用现有 token / 语义类 / 组件写第一版。
 4. 确实表达不了，才新增 token 或组件；同时补 `/design` 与 `design-tokens.data.ts`。
 5. 状态补齐（hover/focus/active/disabled/loading/empty/error）。
-6. 跑 `npm run build`、`npm run lint:css`，在 375 与 1440 宽度各看一遍。
+6. 跑 `npm run lint:css`、`npm run build:prod`，在**明亮 / 暗色 × 375 / 768 / 1440** 各看一遍；涉及浮层时连同 modal / drawer / dropdown / tooltip 一起看。
 7. 交付说明写清：复用了什么、新增了什么、为什么不能复用、验证了什么。
 
 ---

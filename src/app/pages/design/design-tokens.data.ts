@@ -47,6 +47,10 @@ export const COLOR_GROUPS: DesignTokenGroup[] = [
       { name: '--fi-primary-hover', usage: '主色 hover', kind: 'color' },
       { name: '--fi-primary-active', usage: '主色按下', kind: 'color' },
       { name: '--fi-primary-outline', usage: '主色外发光：focus 环、选中底色', kind: 'color' },
+      { name: '--fi-brand-gradient', usage: '品牌渐变：站长徽标、头像兜底', kind: 'color' },
+      { name: '--fi-admin-comment-bg', usage: '站长评论的暖色高亮', kind: 'color' },
+      { name: '--fi-highlight-bg', usage: '标题高亮下划线', kind: 'color' },
+      { name: '--fi-list-highlight-bg', usage: '精选 / 置顶列表的渐变高亮', kind: 'color' },
     ],
   },
   {
@@ -70,9 +74,9 @@ export const COLOR_GROUPS: DesignTokenGroup[] = [
     desc: '正文与说明文字只从这里取色。语义排版类 `.fi-text-*` 已经在内部引用了它们。',
     tokens: [
       { name: '--fi-text-heading', usage: '标题文字', kind: 'color' },
-      { name: '--fi-text-body', usage: '正文字字', kind: 'color' },
+      { name: '--fi-text-body', usage: '正文字色', kind: 'color' },
       { name: '--fi-text-caption', usage: '次要 / 说明文字', kind: 'color' },
-      { name: '--fi-text-inverse', usage: '深色底上的反白文字', kind: 'color' },
+      { name: '--fi-text-inverse', usage: '品牌实底上的反色文字', kind: 'color' },
       { name: '--fi-text', usage: '默认文字色（等价 body）', kind: 'color' },
       { name: '--fi-text-muted', usage: '弱化文字（等价 caption）', kind: 'color' },
     ],
@@ -83,8 +87,10 @@ export const COLOR_GROUPS: DesignTokenGroup[] = [
     desc: '页面底色 → 卡片 → 悬浮态，三层递进。',
     tokens: [
       { name: '--fi-bg-page', usage: '页面底色', kind: 'color' },
+      { name: '--fi-bg-soft', usage: '次级页面 / 侧栏底色', kind: 'color' },
       { name: '--fi-bg-container', usage: '容器底色', kind: 'color' },
       { name: '--fi-bg-elevated', usage: '浮起表面（弹层）', kind: 'color' },
+      { name: '--fi-header-bg', usage: '固定顶栏底色', kind: 'color' },
       { name: '--fi-surface', usage: '卡片 / 按钮默认底色', kind: 'color' },
       { name: '--fi-surface-soft', usage: 'hover 底色', kind: 'color' },
       { name: '--fi-card-bg', usage: '卡片默认底色', kind: 'color' },
@@ -101,6 +107,22 @@ export const COLOR_GROUPS: DesignTokenGroup[] = [
       { name: '--fi-note-paper-blush', usage: '淡粉橘纸', kind: 'color' },
       { name: '--fi-note-paper-oat', usage: '浅燕麦纸', kind: 'color' },
       { name: '--fi-note-paper-sage', usage: '灰绿纸（点缀）', kind: 'color' },
+      { name: '--fi-note-highlight', usage: '便签顶部高光', kind: 'color' },
+    ],
+  },
+  {
+    id: 'color-browser',
+    title: '浏览器表面与浮层',
+    desc: '遮罩、文本选中、深色小提示片，以及覆盖在图片上的常量色。',
+    tokens: [
+      { name: '--fi-mask', usage: '弹窗 / 抽屉遮罩', kind: 'color' },
+      { name: '--fi-mask-soft', usage: '页面内底部弹层遮罩', kind: 'color' },
+      { name: '--fi-image-hover-mask', usage: '图片悬停遮罩', kind: 'color' },
+      { name: '--fi-text-on-media', usage: '图片 / 固定深色徽标上的白字', kind: 'color' },
+      { name: '--fi-selection-bg', usage: '文本选中底色', kind: 'color' },
+      { name: '--fi-selection-text', usage: '文本选中文字色', kind: 'color' },
+      { name: '--fi-tip-bg', usage: '深色小提示片底色', kind: 'color' },
+      { name: '--fi-tip-fg', usage: '深色小提示片文字', kind: 'color' },
     ],
   },
   {
@@ -120,6 +142,32 @@ export const COLOR_GROUPS: DesignTokenGroup[] = [
       { name: '--fi-code-bg', usage: '代码块底色', kind: 'color' },
       { name: '--fi-code-bg-top', usage: '代码块顶部渐变起点', kind: 'color' },
       { name: '--fi-code-fg', usage: '代码文字色', kind: 'color' },
+      { name: '--fi-code-border', usage: '代码块描边', kind: 'color' },
+      { name: '--fi-code-lang', usage: '代码块语言标签', kind: 'color' },
+      { name: '--fi-code-button-bg', usage: '复制按钮底色', kind: 'color' },
+      { name: '--fi-code-button-bg-hover', usage: '复制按钮 hover 底色', kind: 'color' },
+      { name: '--fi-code-button-border', usage: '复制按钮描边', kind: 'color' },
+      { name: '--fi-code-button-border-hover', usage: '复制按钮 hover 描边', kind: 'color' },
+      { name: '--fi-code-button-fg', usage: '复制按钮文字', kind: 'color' },
+    ],
+  },
+  {
+    id: 'color-state',
+    title: '状态角标与可视化',
+    desc: '阅读状态、游戏分类、待审核徽标与提交热力图色阶。',
+    tokens: [
+      { name: '--fi-badge-gold', usage: '金棕角标（白字）', kind: 'color' },
+      { name: '--fi-badge-gold-strong', usage: '更强调的金棕角标', kind: 'color' },
+      { name: '--fi-badge-gray', usage: '中性灰角标', kind: 'color' },
+      { name: '--fi-badge-pending-bg', usage: '待审核徽标底色', kind: 'color' },
+      { name: '--fi-badge-pending-border', usage: '待审核徽标描边', kind: 'color' },
+      { name: '--fi-badge-pending-text', usage: '待审核徽标文字', kind: 'color' },
+      { name: '--fi-heat-empty', usage: '热力图：无提交', kind: 'color' },
+      { name: '--fi-heat-1', usage: '热力图 1 级', kind: 'color' },
+      { name: '--fi-heat-2', usage: '热力图 2 级', kind: 'color' },
+      { name: '--fi-heat-3', usage: '热力图 3 级', kind: 'color' },
+      { name: '--fi-heat-4', usage: '热力图 4 级', kind: 'color' },
+      { name: '--fi-heat-5', usage: '热力图 5 级', kind: 'color' },
     ],
   },
 ];
@@ -155,6 +203,13 @@ export const SHADOWS: DesignToken[] = [
   { name: '--fi-shadow-soft', usage: '静态卡片', kind: 'shadow' },
   { name: '--fi-shadow', usage: '默认层级', kind: 'shadow' },
   { name: '--fi-shadow-hover', usage: 'hover 抬升', kind: 'shadow' },
+  { name: '--fi-shadow-tint-rgb', usage: '组件小阴影的色通道（浅色暖棕 / 暗色纯黑）', kind: 'shadow' },
+  { name: '--fi-shadow-header', usage: '固定顶栏投影', kind: 'shadow' },
+  { name: '--fi-shadow-fab', usage: '移动端浮动按钮', kind: 'shadow' },
+  { name: '--fi-shadow-avatar', usage: '头像 / 立绘', kind: 'shadow' },
+  { name: '--fi-shadow-image', usage: '正文插图', kind: 'shadow' },
+  { name: '--fi-shadow-table', usage: '正文表格', kind: 'shadow' },
+  { name: '--fi-shadow-code', usage: '代码块', kind: 'shadow' },
 ];
 
 export const LAYOUT_TOKENS: DesignToken[] = [
@@ -213,6 +268,7 @@ export const MOTION_DURATIONS: DesignToken[] = [
   { name: '--fi-motion-fast', usage: 'hover / focus 等即时反馈', kind: 'motion' },
   { name: '--fi-motion-normal', usage: '卡片、下拉、抽屉、入场', kind: 'motion' },
   { name: '--fi-motion-slow', usage: '较长的过渡与列表错走', kind: 'motion' },
+  { name: '--fi-motion-reveal', usage: '整页主题圆形揭示', kind: 'motion' },
 ];
 
 export const MOTION_EASES: DesignToken[] = [

@@ -1,0 +1,51 @@
+:host {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+
+.fl-cutout-avatar {
+  --fl-avatar-size: 64px;
+  --fl-avatar-scale: 1.05;
+  --fl-avatar-ring: clamp(2px, calc(var(--fl-avatar-size) * 0.02), 4px);
+  --fl-avatar-inner: calc(var(--fl-avatar-size) - 2 * var(--fl-avatar-ring));
+
+  position: relative;
+  display: block;
+  width: var(--fl-avatar-size);
+  height: var(--fl-avatar-size);
+}
+
+.fl-cutout-avatar__disc {
+  position: absolute;
+  inset: 0;
+  border: var(--fl-avatar-ring) solid var(--fi-surface);
+  border-radius: 50%;
+  background: var(--fi-surface);
+}
+
+.fl-cutout-avatar__inner {
+  position: absolute;
+  inset: var(--fl-avatar-ring);
+}
+
+.fl-cutout-avatar__img {
+  position: absolute;
+  top: calc(var(--fl-avatar-inner) * (1 - var(--fl-avatar-scale)));
+  left: 50%;
+  width: auto;
+  height: calc(var(--fl-avatar-inner) * var(--fl-avatar-scale));
+  transform: translateX(-50%);
+  user-select: none;
+  pointer-events: none;
+}
+
+.fl-cutout-avatar__img--base {
+  clip-path: circle(
+    calc(var(--fl-avatar-inner) / 2) at 50% calc(100% - var(--fl-avatar-inner) / 2)
+  );
+}
+
+.fl-cutout-avatar__img--pop {
+  clip-path: inset(0 0 calc(var(--fl-avatar-inner) / 2) 0);
+}

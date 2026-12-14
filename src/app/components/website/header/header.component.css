@@ -1,4 +1,5 @@
 .header {
+  position: relative;
   width: 100%;
   height: 48px;
 }
@@ -28,7 +29,7 @@
 
 .menu .menu-item:hover {
   background: var(--fi-tag-bg);
-  border-color: #dec7ad;
+  border-color: var(--fi-tag-border);
   transform: translateY(var(--fi-motion-lift));
 }
 
@@ -56,7 +57,7 @@
 }
 
 .menu .menu-item.active .menu-link {
-  color: #ffffff;
+  color: var(--fi-text-inverse);
 }
 
 .menu .menu-link:focus-visible {
@@ -70,10 +71,10 @@
   width: 100%;
   padding: 6px 0;
   margin: 0 auto;
-  background: #fcf8f2;
-  border: 1px solid #d6bc9d;
+  background: var(--fi-surface-soft);
+  border: 1px solid var(--fi-tag-border);
   border-radius: var(--fi-radius-sm);
-  box-shadow: 0 8px 24px rgba(58, 39, 22, 0.14);
+  box-shadow: var(--fi-shadow);
 }
 
 .submenu .submenu-item {
@@ -97,15 +98,15 @@
 }
 
 .submenu .submenu-item:hover {
-  background: #f4e7d8;
-  border-color: #d8bd9d;
+  background: var(--fi-tag-bg);
+  border-color: var(--fi-tag-border);
   transform: translateY(var(--fi-motion-lift));
 }
 
 .submenu .submenu-item.active {
   background: var(--fi-primary);
   border-color: var(--fi-primary);
-  color: #ffffff;
+  color: var(--fi-text-inverse);
 }
 
 .submenu .submenu-item.active:hover {
@@ -116,6 +117,54 @@
 .submenu .submenu-item:focus-visible {
   outline: 0;
   box-shadow: 0 0 0 3px var(--fi-primary-outline);
+}
+
+/* ===== 主题切换 =====
+   桌面端绝对定位在右端，不参与居中的导航布局；
+   移动端放在导航按钮右侧，与导航按钮组成左侧动作组。
+   图标按钮本身不画边框，hover 只用底色与图标色反馈。 */
+.theme-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: var(--fi-text-caption);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--fi-motion-fast) var(--fi-ease-standard),
+    background-color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.theme-toggle:hover {
+  background: var(--fi-tag-bg);
+  color: var(--fi-primary);
+}
+
+.theme-toggle:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--fi-primary-outline);
+}
+
+.theme-toggle--mobile {
+  position: static;
+  transform: none;
+  color: var(--fi-text);
+}
+
+.mobile-bar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ===== Mobile header bar (overrides the .header base) ===== */

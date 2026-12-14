@@ -11,6 +11,7 @@
 | `fl-card` | 通用卡片样式指令（静态/悬浮） | `src/app/common_ui/fl_ui/fl-card/fl-card.directive.ts` | [前往](#fl-card) |
 | `fl-tag` | 通用标签样式指令（soft/outline/solid） | `src/app/common_ui/fl_ui/fl-tag/fl-tag.directive.ts` | [前往](#fl-tag) |
 | `fl-alert` | 通用提示框样式指令（soft/outline/solid） | `src/app/common_ui/fl_ui/fl-alert/fl-alert.directive.ts` | [前往](#fl-alert) |
+| `fl-cutout-avatar` | 透明抠图头像（耳朵破圈，底盘随主题） | `src/app/common_ui/fl_ui/fl-cutout-avatar/fl-cutout-avatar.component.ts` | [前往](#fl-cutout-avatar) |
 | `fl-comment-board` | 公共评论区（评论 + 回复 + 表情 + Markdown 预览） | `src/app/common_ui/fl_ui/fl-comment-board/fl-comment-board.component.ts` | [前往](#fl-comment-board) |
 | `fl-comment-editor` | 评论输入框（评论 / 预览 双 tab + 表情选择） | `src/app/common_ui/fl_ui/fl-comment-editor/fl-comment-editor.component.ts` | [前往](#fl-comment-editor) |
 | `fl-comment-content` | 评论内容渲染（Markdown + 表情 token） | `src/app/common_ui/fl_ui/fl-comment-content/fl-comment-content.component.ts` | [前往](#fl-comment-content) |
@@ -31,6 +32,7 @@
 - [`fl-card`](#fl-card)
 - [`fl-tag`](#fl-tag)
 - [`fl-alert`](#fl-alert)
+- [`fl-cutout-avatar`](#fl-cutout-avatar)
 - [`fl-comment-board`](#fl-comment-board)
 - [`fl-comment-editor`](#fl-comment-editor)
 - [`fl-comment-content`](#fl-comment-content)
@@ -287,6 +289,28 @@ export class ExampleComponent {}
 **为什么标题不直接用语义色**：那几个色是按「大色块」挑的，当正文色太浅。实测它们压在自己的 `-bg` 上只有 info 3.63 / success 3.67 / warning 2.49 / danger 4.65，除 danger 外都不到 WCAG AA。所以标题是「语义色往 `--fi-text-heading` 压暗 45%」（7.6 / 7.8 / 6.3 / 8.8，均过 AAA），仍然看得出色相。
 
 改 `--fi-warning` 一处，警告提示的底、边、图标、标题会一起变。
+
+## `fl-cutout-avatar`
+
+透明抠图头像。同一张透明底图叠两层：底层裁成圆形做头像本体，上层只保留上半部分，让耳朵 / 发饰越过圆形底盘，复刻首页 Hero 头像的「耳朵透视」效果。底盘用 `--fi-surface`，暗色模式自动变深，不会出现白底。
+
+### 路径
+
+- `src/app/common_ui/fl_ui/fl-cutout-avatar/fl-cutout-avatar.component.{ts,html,css}`
+
+### API
+
+| 参数 | 说明 | 类型 | 默认值 |
+|---|---|---|---|
+| `size` | 头像直径（px） | `number` | `64` |
+| `scale` | 抠图相对底盘的放大比例，耳朵越出的高度随之变化 | `number` | `1.05` |
+| `alt` | 图片替代文本 | `string` | `'再花的猫娘头像'` |
+
+### 约定
+
+- 图片固定用 `/assets/img/hero-avatar-cutout.webp`；换图先换这个资产。
+- 外层要给耳朵留出约 `size × (scale - 1)` 的顶部空间，否则会被裁切；`me-card` 是靠 `padding-top` 留的位。
+- 目前用于首页精选卡片（196px）与博客详情作者卡（64px）。
 
 ## `fl-comment-board`
 

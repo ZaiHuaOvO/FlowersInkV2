@@ -56,7 +56,7 @@
     gap: var(--fi-space-3);
     width: 100%;
     padding: clamp(16px, 2.6vw, 24px);
-    background-image: linear-gradient(to right, rgba(139, 90, 43, 0.08), transparent 62%);
+    background-image: var(--fi-list-highlight-bg);
     text-decoration: none;
     color: inherit;
 }
@@ -89,7 +89,7 @@ a.archive-pin:hover .archive-pin-title {
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
-    text-decoration-color: rgba(139, 90, 43, 0.35);
+    text-decoration-color: color-mix(in srgb, var(--fi-primary) 35%, transparent);
 }
 
 /* 文归档的时间轴圆点与文本对齐 */
@@ -98,7 +98,7 @@ a.archive-pin:hover .archive-pin-title {
 }
 
 .star-badge {
-    color: #8B5A2B;
+    color: var(--fi-primary);
     font-weight: 700;
     margin-right: 3px;
 }
@@ -123,7 +123,7 @@ a.fi-simple-timeline-title.is-starred:hover {
     bottom: -2px;
     left: calc(-1 * var(--fi-space-3));
     right: 0;
-    background: linear-gradient(to right, rgba(139, 90, 43, 0.08), transparent 60%);
+    background: var(--fi-list-highlight-bg);
     border-radius: var(--fi-radius-sm);
     pointer-events: none;
 }

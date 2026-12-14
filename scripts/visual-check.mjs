@@ -12,6 +12,12 @@
  *   node scripts/visual-check.mjs --base http://localhost:4202 --out .visual/before
  *   node scripts/visual-check.mjs --base http://localhost:4202 --out .visual/after
  *   node scripts/visual-check.mjs --diff .visual/before .visual/after
+ *   node scripts/visual-check.mjs --theme dark --viewports 375,768,1440 --out .visual/dark
+ *
+ * --theme light|dark 会在页面脚本执行前写入 localStorage 与 data-theme，用于双主题验收。
+ * --viewports 接受逗号分隔的宽度，默认仍是 desktop 1440 / mobile 390 两档。
+ * --routes 接受 name=path 形式的逗号列表，用于抓取默认清单之外的页面（如 404）。
+ * --toggle-check 会真实点击页头开关，验证切换、刷新持久化、首屏落色与 storage 回退。
  *
  * 统计保护：默认拦截 POST /site/visit 与 /site/visit/dwell，避免本机测试污染站点访问统计
  * （验证脚本本身要计数时加 --track）。
@@ -51,6 +57,11 @@ const PROBES = [
   ['body', 'body'],
   ['header', 'header, .app-header'],
   ['menu-link', '.menu .menu-link'],
+  ['menu-link-rest', '.menu .menu-item:not(.active) .menu-link'],
+  ['theme-toggle', '.theme-toggle'],
+  ['theme-toggle-mobile', '.theme-toggle--mobile'],
+  ['wall-note', '.fi-wall-note'],
+  ['wall-note-text', '.fi-wall-note__content'],
   ['button', 'fl-button .fl-button, .fl-button'],
   ['ant-btn', '.ant-btn'],
   ['input', 'input.ant-input'],
@@ -112,6 +123,24 @@ const VIEWPORTS = [
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(`--${name}`);
   return i > -1 ? process.argv[i + 1] : fallback;
+}
+
+function getViewports() {
+  const raw = arg('viewports');
+  if (!raw) return VIEWPORTS;
+  return raw.split(',').map((value) => {
+    const width = Number(value.trim());
+    if (!Number.isFinite(width) || width < 240) {
+      throw new Error(`无效视口宽度：${value}`);
+    }
+    return {
+      name: `w${width}`,
+      width,
+      height: width >= 1024 ? 900 : width >= 768 ? 1024 : 844,
+      dsf: width >= 1024 ? 1 : 2,
+      mobile: width <= 768,
+    };
+  });
 }
 
 function findChrome() {
@@ -226,6 +255,17 @@ const SNAPSHOT_JS = `
   return JSON.stringify(out);
 })`;
 
+function probesFor(route) {
+  if (route !== '/design') return PROBES;
+  // /design 顶部的「主题」章节会渲染真实组件；探针要跳过它，继续锁定原有的组件示例。
+  const overrides = {
+    button: '#color .fl-button',
+    tag: '#color .ant-tag',
+    input: '#input input.ant-input',
+  };
+  return PROBES.map(([name, selector]) => [name, overrides[name] ?? selector]);
+}
+
 /** 等页面网络空闲：连续 700ms 没有在途请求，或超时 */
 async function waitForNetworkIdle(cdp, timeoutMs) {
   let inflight = 0;
@@ -261,7 +301,7 @@ async function capture(cdp, base, route, viewport, outDir, fullPage) {
   await sleep(600);
 
   const snap = await cdp.send('Runtime.evaluate', {
-    expression: `${SNAPSHOT_JS}(${JSON.stringify(PROBES)}, ${JSON.stringify(PROPS)})`,
+    expression: `${SNAPSHOT_JS}(${JSON.stringify(probesFor(route))}, ${JSON.stringify(PROPS)})`,
     returnByValue: true,
   });
 
@@ -293,20 +333,40 @@ async function record() {
   const port = Number(arg('port', '9223'));
   const fullPage = !process.argv.includes('--viewport-only');
   const only = arg('only');
-  const routes = only
-    ? ROUTES.filter(([name]) => only.split(',').includes(name))
-    : ROUTES;
+  const routesArg = arg('routes');
+  const theme = arg('theme');
+  if (theme && theme !== 'light' && theme !== 'dark') {
+    throw new Error('--theme 只支持 light / dark');
+  }
+  const routes = routesArg
+    ? routesArg.split(',').map((pair) => {
+        const [name, ...rest] = pair.split('=');
+        const route = rest.join('=');
+        if (!name || !route) throw new Error('--routes 需要 name=path 形式');
+        return [name, route];
+      })
+    : only
+      ? ROUTES.filter(([name]) => only.split(',').includes(name))
+      : ROUTES;
+  const viewports = getViewports();
   await mkdir(out, { recursive: true });
 
   const chrome = await launchChrome(port);
-  const results = { base, at: new Date().toISOString(), pages: {} };
+  const results = { base, theme: theme ?? 'default', at: new Date().toISOString(), pages: {} };
   try {
-    for (const vp of VIEWPORTS) {
+    for (const vp of viewports) {
       const wsUrl = await newTab(port, 'about:blank');
       const cdp = await connect(wsUrl);
       await cdp.send('Page.enable');
       await cdp.send('Runtime.enable');
       await cdp.send('Network.enable');
+      if (theme) {
+        await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+          source:
+            `try { localStorage.setItem('fi-theme', ${JSON.stringify(theme)}); } catch (e) {}\n` +
+            `document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)});`,
+        });
+      }
       if (process.argv.includes('--block-api')) {
         await cdp.send('Network.setBlockedURLs', { urls: ['*api.flowersink.com*'] });
         process.stdout.write('  (已阻断 api.flowersink.com，用于验收错误态)\n');
@@ -331,6 +391,158 @@ async function record() {
 
   await writeFile(path.join(out, 'styles.json'), JSON.stringify(results, null, 2));
   console.log(`\n快照与截图已写入 ${path.resolve(out)}`);
+}
+
+async function toggleCheck() {
+  const base = arg('base', 'http://localhost:4202');
+  const port = Number(arg('port', '9223'));
+  const chrome = await launchChrome(port);
+  try {
+    const wsUrl = await newTab(port, `${base}/`);
+    const cdp = await connect(wsUrl);
+    await cdp.send('Page.enable');
+    await cdp.send('Runtime.enable');
+    await cdp.send('Network.enable');
+    await cdp.send('Network.setBlockedURLs', { urls: ['*site/visit', '*site/visit/dwell'] });
+
+    const readState = async () => {
+      const res = await cdp.send('Runtime.evaluate', {
+        expression: `JSON.stringify({
+          theme: document.documentElement.getAttribute('data-theme'),
+          stored: (() => { try { return localStorage.getItem('fi-theme'); } catch { return 'blocked'; } })(),
+          pressed: document.querySelector('.theme-toggle')?.getAttribute('aria-pressed') ?? null,
+          label: document.querySelector('.theme-toggle')?.getAttribute('aria-label') ?? null,
+          icon: document.querySelector('.theme-toggle .anticon')?.className ?? null,
+          meta: document.querySelector('meta[name="theme-color"]')?.content ?? null,
+          colorScheme: getComputedStyle(document.documentElement).colorScheme,
+          suppressTransitions: document.documentElement.classList.contains('fi-theme-suppress-transitions'),
+          bodyBg: getComputedStyle(document.body).backgroundColor,
+          bodyColor: getComputedStyle(document.body).color
+        })`,
+        returnByValue: true,
+      });
+      return JSON.parse(res.result.value);
+    };
+    const clickToggle = async () => {
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelector('.theme-toggle').click()`,
+      });
+      await sleep(700);
+    };
+
+    await waitForNetworkIdle(cdp, 12000);
+    await sleep(800);
+    const before = await readState();
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.theme-toggle').click()`,
+    });
+    await sleep(160);
+    const midTransition = await cdp.send('Runtime.evaluate', {
+      expression: `JSON.stringify({
+        supported: typeof document.startViewTransition === 'function',
+        theme: document.documentElement.getAttribute('data-theme'),
+        animationName: getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName,
+        clipPath: getComputedStyle(document.documentElement, '::view-transition-new(root)').clipPath,
+        pseudoAnimations: document.getAnimations().filter((a) => a.effect?.pseudoElement).length,
+        suppressTransitions: document.documentElement.classList.contains('fi-theme-suppress-transitions')
+      })`,
+      returnByValue: true,
+    });
+    const midShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    await writeFile(
+      path.join('.visual', 'theme-reveal-mid.png'),
+      Buffer.from(midShot.data, 'base64')
+    );
+    await sleep(620);
+    const after = await readState();
+
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await waitForNetworkIdle(cdp, 12000);
+    await sleep(600);
+    const reloaded = await readState();
+    await clickToggle();
+    const backToLight = await readState();
+
+    await cdp.send('Runtime.evaluate', {
+      expression: `localStorage.setItem('fi-theme', 'dark')`,
+    });
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `window.__fiFirstTheme = null;
+        new MutationObserver((records, observer) => {
+          for (const record of records) {
+            if (record.target === document.documentElement && record.attributeName === 'data-theme') {
+              window.__fiFirstTheme = {
+                theme: document.documentElement.getAttribute('data-theme'),
+                readyState: document.readyState,
+                at: performance.now(),
+              };
+              observer.disconnect();
+            }
+          }
+        }).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-theme'] });`,
+    });
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await waitForNetworkIdle(cdp, 12000);
+    await sleep(600);
+    const firstPaint = await readState();
+    const firstTheme = await cdp.send('Runtime.evaluate', {
+      expression: `JSON.stringify(window.__fiFirstTheme)`,
+      returnByValue: true,
+    });
+
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        get() { throw new DOMException('storage blocked', 'SecurityError'); },
+      });`,
+    });
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await waitForNetworkIdle(cdp, 12000);
+    await sleep(600);
+    const storageBlocked = await readState();
+
+    const mid = JSON.parse(midTransition.result.value);
+    const checks = {
+      startsLight: before.theme === 'light' && before.stored === null,
+      togglesDark: after.theme === 'dark' &&
+        after.stored === 'dark' &&
+        after.pressed === 'true' &&
+        after.icon === 'anticon anticon-sun' &&
+        after.meta === '#171513' &&
+        after.colorScheme === 'dark' &&
+        after.bodyBg === 'rgb(23, 21, 19)',
+      viewTransitionRuns: mid.supported === true &&
+        mid.theme === 'dark' &&
+        mid.animationName === 'fi-theme-reveal' &&
+        mid.clipPath.startsWith('circle(') &&
+        mid.pseudoAnimations > 0 &&
+        mid.suppressTransitions === true,
+      cleansUpTransitionClass: after.suppressTransitions === false &&
+        backToLight.suppressTransitions === false,
+      persistsAfterReload: reloaded.theme === 'dark' &&
+        reloaded.stored === 'dark' &&
+        reloaded.bodyBg === 'rgb(23, 21, 19)',
+      togglesBackLight: backToLight.theme === 'light' &&
+        backToLight.stored === 'light' &&
+        backToLight.bodyBg === 'rgb(255, 248, 243)',
+      firstPaintDarkBeforeParseEnds: firstPaint.theme === 'dark' &&
+        firstPaint.bodyBg === 'rgb(23, 21, 19)' &&
+        JSON.parse(firstTheme.result.value)?.readyState === 'loading',
+      storageBlockedFallsBackLight: storageBlocked.theme === 'light' &&
+        storageBlocked.stored === 'blocked' &&
+        storageBlocked.pressed === 'false' &&
+        storageBlocked.bodyBg === 'rgb(255, 248, 243)',
+    };
+    console.log(JSON.stringify({
+      checks, before, after, reloaded, backToLight,
+      firstPaint: { ...firstPaint, firstTheme: JSON.parse(firstTheme.result.value) },
+      storageBlocked,
+      viewTransition: mid,
+    }, null, 2));
+    if (!Object.values(checks).every(Boolean)) process.exitCode = 1;
+  } finally {
+    chrome.kill();
+  }
 }
 
 function diff() {
@@ -364,7 +576,9 @@ function diff() {
   })();
 }
 
-if (process.argv.includes('--diff')) {
+if (process.argv.includes('--toggle-check')) {
+  await toggleCheck();
+} else if (process.argv.includes('--diff')) {
   await diff();
 } else {
   await record();

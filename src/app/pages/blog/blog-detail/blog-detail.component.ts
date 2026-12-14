@@ -28,12 +28,12 @@ import { GeneralService } from '../../../services/general.service';
 import { debounceTime, fromEvent } from 'rxjs';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
-import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { NzAnchorModule } from 'ng-zorro-antd/anchor';
 import { NzAffixModule } from 'ng-zorro-antd/affix';
 import { BlogTitleComponent } from '../../../components/blog/blog-title/blog-title.component';
 import { SlowUp, QuickUp, PopoverIn, BubbleIn } from '../../../common_ui/animations/animation';
 import { WindowService } from '../../../services/window.service';
+import { FlCutoutAvatarComponent } from '../../../common_ui/fl_ui/fl-cutout-avatar/fl-cutout-avatar.component';
 import { FlCommentBoardComponent } from '../../../common_ui/fl_ui/fl-comment-board/fl-comment-board.component';
 import { CommentService } from '../../../services/comment.service';
 import { articleCommentSource } from '../../../shared/comment/comment-source.factory';
@@ -96,7 +96,6 @@ const ANCHOR_TOP_OFFSET = 96 + getSafeTopInset();
     NzTypographyModule,
     NzDividerModule,
     MarkdownModule,
-    NzAvatarModule,
     NzAnchorModule,
     DatePipe,
     BlogTitleComponent,
@@ -110,6 +109,7 @@ const ANCHOR_TOP_OFFSET = 96 + getSafeTopInset();
     FlButtonComponent,
     NzModalModule,
     FlCommentBoardComponent,
+    FlCutoutAvatarComponent,
     FlIdeaPopoverComponent,
     FlErrorStateComponent,
   ],

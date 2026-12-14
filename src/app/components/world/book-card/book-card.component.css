@@ -20,5 +20,5 @@
 }
 
 .ribbon_text {
-  color: #fff;
+  color: var(--fi-text-on-media);
 }

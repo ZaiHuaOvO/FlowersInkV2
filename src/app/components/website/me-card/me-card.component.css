@@ -6,10 +6,12 @@
 .me {
     width: 100%;
     padding: var(--fi-space-4);
+    /* 给透明抠图头像的耳朵留出破框空间 */
+    padding-top: var(--fi-space-6);
     margin-bottom: var(--fi-space-3);
     border: 1px solid var(--fi-border);
     border-radius: var(--fi-radius-md);
-    background: linear-gradient(180deg, #ffffff 0%, #fffcf8 100%);
+    background: var(--fi-surface);
     box-shadow: var(--fi-shadow-soft);
 }
 
@@ -21,11 +23,6 @@
     display: inline-flex;
     color: inherit;
     text-decoration: none;
-}
-
-.me-avatar {
-    /* border-radius: var(--fi-radius-sm); */
-    box-shadow: var(--fi-shadow-soft);
 }
 
 .name {
@@ -83,7 +80,7 @@
 }
 
 .intro-link:hover .intro-label {
-    color: #8a7564;
+    color: var(--fi-text);
 }
 
 .intro-label {
@@ -97,7 +94,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     text-decoration: underline;
-    text-decoration-color: rgba(102, 75, 58, 0.25);
+    text-decoration-color: color-mix(in srgb, var(--fi-text-caption) 35%, transparent);
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
     transition: text-decoration-color 0.18s ease;
@@ -108,7 +105,7 @@
 }
 
 .intro-link:hover .fi-primary-text {
-    text-decoration-color: rgba(102, 75, 58, 0.5);
+    text-decoration-color: color-mix(in srgb, var(--fi-text-caption) 60%, transparent);
 }
 
 .intro-line .fi-primary-text {
@@ -135,19 +132,19 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #e4d7c8;
+    border: 1px solid var(--fi-border);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.88);
+    background: color-mix(in srgb, var(--fi-surface) 88%, transparent);
     color: var(--fi-primary);
     text-decoration: none;
-    box-shadow: 0 2px 6px rgba(120, 90, 60, 0.08);
+    box-shadow: 0 2px 6px rgb(var(--fi-shadow-tint-rgb) / 0.08);
     transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
 .social-link:hover {
     color: var(--fi-primary-hover);
     border-color: var(--fi-primary-hover);
-    background: #fff;
+    background: var(--fi-surface);
     transform: translateY(-1px);
 }
 

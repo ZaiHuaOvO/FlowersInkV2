@@ -30,7 +30,7 @@
 
 .fi-tab--active {
   background: var(--fi-primary);
-  color: #fff;
+  color: var(--fi-text-inverse);
   border-radius: var(--fi-radius-sm);
 }
 

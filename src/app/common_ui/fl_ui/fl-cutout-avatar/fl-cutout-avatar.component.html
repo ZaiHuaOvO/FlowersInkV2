@@ -1,0 +1,26 @@
+<span
+  class="fl-cutout-avatar"
+  [style.--fl-avatar-size]="size + 'px'"
+  [style.--fl-avatar-scale]="scale"
+>
+  <span class="fl-cutout-avatar__disc"></span>
+  <span class="fl-cutout-avatar__inner">
+    <img
+      class="fl-cutout-avatar__img fl-cutout-avatar__img--base"
+      src="/assets/img/hero-avatar-cutout.webp"
+      [alt]="alt"
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+    <img
+      class="fl-cutout-avatar__img fl-cutout-avatar__img--pop"
+      src="/assets/img/hero-avatar-cutout.webp"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+  </span>
+</span>

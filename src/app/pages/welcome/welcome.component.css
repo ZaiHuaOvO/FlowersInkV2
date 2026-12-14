@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    background: #fff8f3;
+    background: var(--fi-bg-page);
 }
 
 .hero-body {
@@ -82,7 +82,7 @@
     border-radius: 50%;
     background: var(--fi-surface);
     border: var(--fi-hero-avatar-ring) solid var(--fi-surface);
-    box-shadow: 0 12px 36px rgba(139, 90, 43, 0.2);
+    box-shadow: var(--fi-shadow-avatar);
 }
 
 .hero-avatar-inner {
@@ -157,7 +157,7 @@
     left: 0;
     right: 0;
     height: 8px;
-    background: rgba(139, 90, 43, 0.15);
+    background: var(--fi-highlight-bg);
     border-radius: 4px;
     z-index: -1;
 }
@@ -397,7 +397,7 @@
 .content-area {
     width: 100%;
     padding: 0 clamp(12px, 2.2vw, 28px) var(--fi-space-7);
-    background: #fff8f3;
+    background: var(--fi-bg-page);
 }
 
 .content {

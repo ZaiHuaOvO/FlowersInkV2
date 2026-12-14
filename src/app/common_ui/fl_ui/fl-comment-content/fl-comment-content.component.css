@@ -24,8 +24,8 @@
   margin-top: -6px;
   padding: 3px 9px;
   border-radius: 6px;
-  background: rgba(47, 33, 23, 0.92);
-  color: #fff;
+  background: var(--fi-tip-bg);
+  color: var(--fi-tip-fg);
   font-size: 12px;
   line-height: 1.5;
   white-space: nowrap;

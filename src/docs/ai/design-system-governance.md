@@ -49,7 +49,7 @@ CSS 的层叠规则：**未分层规则永远胜过分层规则**（不看顺序
 3. 新增 token 时同步 `pages/design/design-tokens.data.ts`（只写名字与用途）。
 4. 更新 `DESIGN.md` 中受影响的规则条目。
 5. 在 `design-system-audit.md` 的例外表登记新例外（如有）。
-6. 跑构建；在 375 / 1440 两个宽度看过受影响页面。
+6. 跑构建；若改颜色，同时在明亮 / 暗色下看 375 / 768 / 1440 的受影响页面。
 
 漏第 2 步视为未完成。
 
@@ -61,6 +61,7 @@ CSS 的层叠规则：**未分层规则永远胜过分层规则**（不看顺序
 - hover / focus-visible / active / disabled / loading / empty / error 是否补齐？
 - 可点元素是否键盘可达、触控 ≥44px？
 - 移动端（≤768px）与桌面端都看过了吗？
+- 明亮与暗色两套主题下都看过了吗？
 - 有没有为了过检测器而写的空洞例外？
 
 ## 7. 自动化检测
@@ -85,3 +86,14 @@ CSS 的层叠规则：**未分层规则永远胜过分层规则**（不看顺序
 - 本文只写长期有效的规则；一次性任务进 `design-system-migration-plan.md`。
 - 规则与现状冲突时，先改现状或先改规则，**不要让两者并存**。
 - 历史迁移记录见 `frontend-reuse-execution-handbook.md`（已归档，仅作参考）。
+
+## 10. 主题维护（明亮 / 暗色）
+
+- 唯一状态源是根元素 `data-theme="light|dark"`；状态在 `services/theme.service.ts`，持久化键 `fi-theme`，读取失败回退明亮。
+- 颜色 token 只在 `fi-tokens.css` 的两套根选择器里成对定义：`:root`（明亮）与 `:root[data-theme='dark']`（暗色）。新增颜色必须同时给两套值；别名 token（如 `--fi-card-bg`）必须在每个主题块内重新声明，否则会继承到错误的主题。
+- 页面 / 组件 CSS 只消费 `var(--fi-*)`，不得写 `[data-theme='dark'] &`、`.dark &` 或页面级主题类。
+- 主题切换由 `ThemeService` 统一用 View Transitions 做整页圆形揭示；组件不要自己监听主题变化再加局部动画。不支持 View Transitions 时由服务回退到短颜色过渡。
+- CDK / ng-zorro 浮层挂在 `body`，主题覆盖一律写进全局 `fi-overrides.css`，不要试图在组件封装里穿透。
+- `/design` 的「主题」章节用 `[data-fi-preview-theme]` 容器并排渲染两套真实 token 与组件；新增 token 必须同时出现在 `design-tokens.data.ts`，并在两套主题下都可读。
+- 验收：明亮 / 暗色 × 375 / 768 / 1440，覆盖首页、列表、详情、评论、浮层、404、`/design`；切换不刷新、刷新后保持、首屏不闪。
+- 例外：代码块 Prism 语法配色固定深色；媒体上的黑色遮罩 / 投影不参与主题；数据驱动的身份标签底色由接口决定；`index.html` 与 `ThemeService` 只有主题启动兜底常量。以上登记在审计文档。

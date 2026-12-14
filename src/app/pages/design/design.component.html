@@ -33,6 +33,42 @@
 
     <main class="ds-main">
 
+      <!-- ── 0 主题 ─────────────────────────────────── -->
+      <section class="ds-section" id="theme" @QuickUp>
+        <h2 class="ds-section-title fi-text-title-2">主题</h2>
+        <p class="ds-section-desc fi-text-caption">
+          全站只有明亮与暗色两套主题，由 Header 右侧的开关切换，选择保存在本机。
+          下面的对照区用同一套真实 token 与真实组件渲染，容器上的
+          <code>data-fi-preview-theme</code> 只作用于这一小块，与整页当前主题无关。
+        </p>
+        <div class="ds-theme-grid">
+          @for (previewTheme of themePreviews; track previewTheme.id) {
+          <div class="ds-theme-preview" [attr.data-fi-preview-theme]="previewTheme.id">
+            <span class="ds-theme-preview__label fi-text-caption">{{ previewTheme.title }}</span>
+            <div class="ds-theme-card">
+              <p class="ds-theme-card__title">花墨 · 长文阅读</p>
+              <p class="ds-theme-card__body">
+                正文使用柔和的暖白灰，标题比正文亮一档；卡片通过明度、描边与阴影分层。
+              </p>
+              <p class="ds-theme-card__caption">2026-12-14 · 约 3200 字 · 示例说明文字</p>
+              <div class="ds-theme-card__row">
+                <fl-button variant="solid" size="sm">主操作</fl-button>
+                <fl-button variant="outline" size="sm">次操作</fl-button>
+                <nz-tag flTag>标签</nz-tag>
+              </div>
+              <input nz-input flInput [value]="'输入框与占位符同样跟随主题'" readonly />
+            </div>
+            <div class="ds-theme-swatches">
+              @for (tokenName of themeSwatchTokens; track tokenName) {
+              <span class="ds-theme-swatch" [style.background]="'var(' + tokenName + ')'"
+                [attr.title]="tokenName"></span>
+              }
+            </div>
+          </div>
+          }
+        </div>
+      </section>
+
       <!-- ── 1 色彩 ─────────────────────────────────── -->
       <section class="ds-section" id="color" @QuickUp>
         <h2 class="ds-section-title fi-text-title-2">色彩</h2>
@@ -524,6 +560,17 @@
           <div class="ds-sample-card" flCard flCardHover>
             <span class="fi-text-strong">可悬浮卡片</span>
             <span class="fi-text-caption">鼠标移上去试试抬升与阴影变化。</span>
+          </div>
+        </div>
+        <div class="ds-subsection">
+          <h3 class="ds-subsection-title fi-text-strong">抠图头像 · <code>fl-cutout-avatar</code></h3>
+          <p class="ds-subsection-desc fi-text-caption">
+            透明底抠图，耳朵越过圆形底盘；底盘取 <code>--fi-surface</code>，暗色下自动变深。
+          </p>
+          <div class="ds-demo-row" flCard>
+            <fl-cutout-avatar [size]="96"></fl-cutout-avatar>
+            <fl-cutout-avatar [size]="64"></fl-cutout-avatar>
+            <fl-cutout-avatar [size]="40"></fl-cutout-avatar>
           </div>
         </div>
       </section>

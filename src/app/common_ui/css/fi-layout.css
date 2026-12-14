@@ -108,7 +108,9 @@
   font-family: var(--fi-font-base);
   font-size: var(--fi-font-size-sm);
   cursor: pointer;
-  transition: all var(--fi-motion-fast) var(--fi-ease-standard);
+  transition: background-color var(--fi-motion-fast) var(--fi-ease-standard),
+    border-color var(--fi-motion-fast) var(--fi-ease-standard),
+    color var(--fi-motion-fast) var(--fi-ease-standard);
 }
 
 .mobile-tag-button:hover,
@@ -118,7 +120,7 @@
 }
 
 .mobile-tag-button.active .tag-count {
-  background: rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--fi-text-inverse) 25%, transparent);
   color: var(--fi-text-inverse);
 }
 

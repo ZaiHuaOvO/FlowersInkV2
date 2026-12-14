@@ -77,11 +77,11 @@ a.fi-simple-timeline-title {
 }
 
 a.fi-simple-timeline-title:hover {
-  color: #8B5A2B;
+  color: var(--fi-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-  text-decoration-color: rgba(139, 90, 43, 0.35);
+  text-decoration-color: color-mix(in srgb, var(--fi-primary) 35%, transparent);
 }
 
 /* 标题右侧的字数，浅灰次要；hover 时保持灰色不跟随标题变色 */

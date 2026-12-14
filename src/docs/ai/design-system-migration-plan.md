@@ -191,3 +191,29 @@
 | `detect <url>`（9 个路由） | 仅剩：奶油底（品牌）、占位符 3.2:1（例外）、设计页嵌套卡片示例、热力图 9px 刻度（例外）、接口下发的身份标签配色 |
 | `visual-check --diff` | 每一批改动前后比对：除预期项外**零差异**；7 个页面外壳迁移与 `!important` 移除均为零差异 |
 | 截图人工验收 | 12 个路由 × 桌面/移动端首屏逐张查看；错误态用 `--block-api` 实测
+
+---
+
+## 第三轮实施记录（2026-12-14）：明暗主题
+
+### 基础设施
+
+- 新增 `services/theme.service.ts`：`light` / `dark` 两态、`localStorage['fi-theme']` 持久化、读取失败回退明亮；根元素 `data-theme` 是唯一状态源。
+- `index.html` 加首屏内联脚本，在样式与 Angular 之前落 `data-theme` 与 `meta[name=theme-color]`，避免闪白 / 闪黑。
+- `fi-tokens.css`：明亮选择器扩展为 `:root, [data-fi-preview-theme='light']`；新增 `:root[data-theme='dark']` 全量覆盖（暖石墨底 / 羊皮纸文字 / 低饱和琥珀棕主色）。
+- `fi-base.css`：`::selection`、`color-scheme` 随主题；主题切换用 View Transitions 做整页圆形揭示（`--fi-motion-reveal` 520ms），快照期间冻结元素自身 transition；不支持时回退到 240ms 颜色过渡，`prefers-reduced-motion` 下瞬切。
+- `fi-overrides.css`：补齐 CDK / ng-zorro 的 modal / drawer / dropdown / select / tooltip / popover / image preview / skeleton / pagination 暗色覆盖。
+
+### 组件与页面
+
+- 页头桌面端与移动端各加一个真实 `<button>` 主题开关：44×44、`aria-label` + `aria-pressed`、月亮 / 太阳图标、Enter / Space 可切换；无边框，hover 只变底色与图标色，移动端紧邻导航按钮。
+- 共享层（comment / markdown / tag / tabs / layout / form / timeline / alert / me-card / 热力图）与页面层（welcome / blog / about / life / link / world / changelog / donate）颜色统一收口到 `--fi-*`；组件小阴影统一走 `--fi-shadow-tint-rgb`。
+- 热力图两套色阶合并为 `--fi-heat-*`；便签、代码块、遮罩、深色小提示片等新增语义 token。
+- `/design` 新增「主题」章节，用 `[data-fi-preview-theme]` 容器并排渲染两套真实 token 与组件；`design-tokens.data.ts` 同步 46 个新 token。
+- 新增 `fl-cutout-avatar`：透明抠图 + 上层只保留上半部分，复刻首页 Hero 的耳朵破圈效果，底盘用 `--fi-surface` 随主题变色；替换首页精选卡片（196px）与博客详情作者卡（64px）原先白底 JPEG 头像。
+
+### 验证
+
+- 完整结果、例外与未覆盖项见 `design-system-audit.md` §7。
+- 浅色基线（HEAD `592be80`）与改造后 375 / 768 / 1440 对比：14 处差异，均为 `color-mix()` 序列化与 `#fff` → `--fi-text-inverse` 的统一，无布局变化。
+- 暗色 13 个路由 × 3 档 + 404 + 抽屉 / 弹窗 / 图片预览 / dropdown / tooltip / popover 计算样式检查通过；`--toggle-check` 覆盖切换、刷新持久化、首屏落色与 storage 回退。

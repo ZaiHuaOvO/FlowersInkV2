@@ -2,7 +2,7 @@
   min-height: 100vh;
   overflow-x: hidden;
   overflow-y: auto;
-  background: #fff8f3;
+  background: var(--fi-bg-page);
 }
 
 nz-header {
@@ -10,10 +10,10 @@ nz-header {
   inset: 0 0 auto 0;
   width: 100%;
   z-index: var(--fi-z-scrim);
-  background: #fff8f4;
+  background: var(--fi-header-bg);
   backdrop-filter: none;
   border-bottom: 0;
-  box-shadow: 0 6px 18px rgba(92, 53, 26, 0.12);
+  box-shadow: var(--fi-shadow-header);
 }
 
 nz-header.app-header {
@@ -22,7 +22,7 @@ nz-header.app-header {
 
 nz-content {
   margin-top: calc(48px + var(--fi-safe-top));
-  background: #fff8f3;
+  background: var(--fi-bg-page);
 }
 
 nz-footer {

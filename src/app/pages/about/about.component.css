@@ -64,7 +64,7 @@
   object-fit: cover;
   border-radius: 50%;
   border: 4px solid var(--fi-surface);
-  box-shadow: 0 10px 30px rgba(139, 90, 43, 0.18);
+  box-shadow: var(--fi-shadow-avatar);
 }
 
 /*
@@ -157,10 +157,10 @@
     var(--fi-note-paper, var(--fi-note-paper-cream));
   box-shadow:
     var(--fi-note-under, 0 0 0 0 transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--fi-surface) 55%, transparent),
-    0 1px 1px color-mix(in srgb, var(--fi-text) 6%, transparent),
-    0 8px 14px color-mix(in srgb, var(--fi-text) 8%, transparent),
-    0 16px 26px color-mix(in srgb, var(--fi-text) 5%, transparent);
+    inset 0 1px 0 var(--fi-note-highlight),
+    0 1px 1px rgb(var(--fi-shadow-tint-rgb) / 0.06),
+    0 8px 14px rgb(var(--fi-shadow-tint-rgb) / 0.08),
+    0 16px 26px rgb(var(--fi-shadow-tint-rgb) / 0.05);
   cursor: default;
   z-index: 1;
   transform: translateY(var(--fi-note-offset, 0px)) rotate(calc(var(--fi-note-tilt, 0) * 1deg));
@@ -210,9 +210,9 @@
       var(--fi-primary) 46%,
       color-mix(in srgb, var(--fi-primary) 68%, var(--fi-text)) 100%);
   box-shadow:
-    0 2px 3px color-mix(in srgb, var(--fi-text) 30%, transparent),
-    inset 0 1px 1px color-mix(in srgb, var(--fi-surface) 45%, transparent),
-    0 0 0 0.5px color-mix(in srgb, var(--fi-surface) 22%, transparent);
+    0 2px 3px rgb(var(--fi-shadow-tint-rgb) / 0.3),
+    inset 0 1px 1px var(--fi-note-highlight),
+    0 0 0 0.5px rgb(var(--fi-shadow-tint-rgb) / 0.22);
   z-index: 4;
   pointer-events: none;
   transition: transform var(--fi-motion-normal) var(--fi-ease-standard);
@@ -266,8 +266,8 @@
   border-width: 2px;
   border-radius: 7px 7px 8px 8px / 9px 9px 9px 9px;
   box-shadow:
-    1px 2px 3px color-mix(in srgb, var(--fi-text) 22%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--fi-surface) 35%, transparent);
+    1px 2px 3px rgb(var(--fi-shadow-tint-rgb) / 0.22),
+    inset 0 0 0 1px var(--fi-note-highlight);
 }
 
 .fi-wall-note[data-style='clip']::after {
@@ -340,10 +340,10 @@
     transform: translateY(-4px) rotate(calc(var(--fi-note-tilt, 0) * 0.35deg));
     box-shadow:
       var(--fi-note-under, 0 0 0 0 transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--fi-surface) 55%, transparent),
-      0 3px 6px color-mix(in srgb, var(--fi-text) 9%, transparent),
-      0 12px 20px color-mix(in srgb, var(--fi-text) 11%, transparent),
-      0 22px 36px color-mix(in srgb, var(--fi-text) 8%, transparent);
+      inset 0 1px 0 var(--fi-note-highlight),
+      0 3px 6px rgb(var(--fi-shadow-tint-rgb) / 0.09),
+      0 12px 20px rgb(var(--fi-shadow-tint-rgb) / 0.11),
+      0 22px 36px rgb(var(--fi-shadow-tint-rgb) / 0.08);
     z-index: 10;
   }
 

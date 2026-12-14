@@ -19,7 +19,7 @@
   background: var(--fi-border);
   cursor: pointer;
   padding: 0;
-  transition: all var(--fi-motion-normal) var(--fi-ease-standard);
+  transition: background-color var(--fi-motion-normal) var(--fi-ease-standard);
 }
 
 .fi-dot:hover {

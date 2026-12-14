@@ -1,12 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
+import { FlCutoutAvatarComponent } from '../../../common_ui/fl_ui/fl-cutout-avatar/fl-cutout-avatar.component';
 import { RssComponent } from '../svg/rss/rss.component';
 
 export interface MeCardProfile {
@@ -35,11 +35,11 @@ export interface MeCardInfo {
   imports: [
     RouterModule,
     NzFlexModule,
-    NzAvatarModule,
     NzTypographyModule,
     NzIconModule,
     NzTooltipModule,
     NzImageModule,
+    FlCutoutAvatarComponent,
     RssComponent,
   ],
 })

@@ -64,7 +64,7 @@
   border: 1px solid var(--fi-primary);
   border-radius: var(--fi-radius-sm);
   background: var(--fi-primary);
-  color: #fff;
+  color: var(--fi-text-inverse);
   font-size: var(--fi-font-size-md);
   font-weight: var(--fi-font-weight-medium);
   cursor: pointer;

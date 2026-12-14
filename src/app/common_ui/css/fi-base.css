@@ -234,6 +234,73 @@ img.fl-img-fade--loaded {
 }
 
 /* ============================================================
+   Theme surfaces
+   ============================================================ */
+
+/* 文本选中：跟随品牌色，暗色下用提亮后的琥珀 */
+::selection {
+  background: var(--fi-selection-bg);
+  color: var(--fi-selection-text);
+}
+
+/* 主题切换：整页圆形揭示。
+   ThemeService 用 View Transitions 把切换前 / 后的整页各拍一张快照，
+   新快照从开关位置以圆形展开，旧快照完整留在下面 —— 边框、渐变、图片、
+   阴影都不会出现「有的在过渡、有的直接跳」的混合帧。
+   不支持 View Transitions 的浏览器回退到下面 .fi-theme-switching 的短过渡。 */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: fi-theme-reveal var(--fi-motion-reveal) var(--fi-ease-standard) both;
+  mix-blend-mode: normal;
+}
+
+/* View Transition 拍新快照前先冻结元素自身的 transition，
+   否则链接 / 卡片会在快照里留下「旧色 → 新色」的中间态。 */
+html.fi-theme-suppress-transitions,
+html.fi-theme-suppress-transitions *,
+html.fi-theme-suppress-transitions *::before,
+html.fi-theme-suppress-transitions *::after {
+  transition: none !important;
+}
+
+@keyframes fi-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--fi-theme-origin-x, 50%) var(--fi-theme-origin-y, 0px));
+  }
+
+  to {
+    clip-path: circle(var(--fi-theme-radius, 150vmax) at var(--fi-theme-origin-x, 50%) var(--fi-theme-origin-y, 0px));
+  }
+}
+
+/* 回退路径：160ms 内逐属性过渡，320ms 后摘掉，不影响日常交互。 */
+@media (prefers-reduced-motion: no-preference) {
+  html.fi-theme-switching,
+  html.fi-theme-switching body,
+  html.fi-theme-switching *,
+  html.fi-theme-switching *::before,
+  html.fi-theme-switching *::after {
+    transition-property: color, background-color, border-color, outline-color,
+      box-shadow, fill, stroke, text-decoration-color !important;
+    transition-duration: var(--fi-motion-normal) !important;
+    transition-timing-function: var(--fi-ease-standard) !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ============================================================
    Accessibility
    ============================================================ */
 

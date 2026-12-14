@@ -12,7 +12,7 @@ nz-tag.fl-tag .ant-tag-has-color {
   background: var(--fi-tag-bg);
   border-color: var(--fi-tag-border);
   border-radius: var(--fi-tag-radius);
-  box-shadow: 0 1px 2px rgba(76, 49, 27, 0.08);
+  box-shadow: 0 1px 2px rgb(var(--fi-shadow-tint-rgb) / 0.08);
   transition: color var(--fi-motion-fast) var(--fi-ease-standard),
     background-color var(--fi-motion-fast) var(--fi-ease-standard),
     border-color var(--fi-motion-fast) var(--fi-ease-standard),
@@ -29,7 +29,7 @@ nz-tag.fl-tag:hover .ant-tag-has-color,
   color: var(--fi-tag-text-hover);
   background: var(--fi-tag-bg-hover);
   border-color: var(--fi-tag-border-hover);
-  box-shadow: 0 2px 6px rgba(76, 49, 27, 0.14);
+  box-shadow: 0 2px 6px rgb(var(--fi-shadow-tint-rgb) / 0.14);
 }
 
 nz-tag.fl-tag.fl-tag-outline .ant-tag,
@@ -49,7 +49,7 @@ nz-tag.fl-tag.fl-tag-solid.ant-tag {
   background: var(--fi-primary);
   color: var(--fi-text-inverse);
   border-color: var(--fi-primary);
-  box-shadow: 0 1px 4px rgba(76, 49, 27, 0.22);
+  box-shadow: 0 1px 4px rgb(var(--fi-shadow-tint-rgb) / 0.22);
 }
 
 nz-tag.fl-tag.fl-tag-interactive .ant-tag,
@@ -76,5 +76,5 @@ nz-tag.fl-tag.fl-tag-solid.fl-tag-interactive.ant-tag:hover {
   color: var(--fi-text-inverse);
   background: var(--fi-primary-hover);
   border-color: var(--fi-primary-hover);
-  box-shadow: 0 3px 8px rgba(76, 49, 27, 0.28);
+  box-shadow: 0 3px 8px rgb(var(--fi-shadow-tint-rgb) / 0.28);
 }

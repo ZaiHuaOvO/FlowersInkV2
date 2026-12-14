@@ -296,7 +296,7 @@
 .card-tag.ant-tag.tag-game,
 .card-tag.ant-tag.tag-excerpt,
 .card-tag.ant-tag.tag-default {
-  background: rgba(139, 90, 43, 0.10) !important;
+  background: color-mix(in srgb, var(--fi-primary) 10%, transparent) !important;
   color: var(--fi-primary) !important;
 }
 
@@ -397,7 +397,7 @@
 .image-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--fi-image-hover-mask);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;
@@ -417,7 +417,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--fi-text-on-media);
   filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4));
   transform: scale(0.85);
   transition: transform var(--fi-motion-fast) var(--fi-ease-standard);
@@ -691,7 +691,7 @@
   border: 0;
   background: var(--fi-primary);
   color: var(--fi-text-inverse);
-  box-shadow: 0 4px 16px rgba(139, 90, 43, 0.35);
+  box-shadow: var(--fi-shadow-fab);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -708,7 +708,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--fi-z-popover);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--fi-mask-soft);
   display: flex;
   align-items: flex-end;
   animation: overlayFadeIn 0.2s ease;
@@ -796,7 +796,8 @@
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all var(--fi-motion-fast) var(--fi-ease-standard);
+  transition: background-color var(--fi-motion-fast) var(--fi-ease-standard),
+    color var(--fi-motion-fast) var(--fi-ease-standard);
 }
 
 .mobile-nav-month-btn.active {

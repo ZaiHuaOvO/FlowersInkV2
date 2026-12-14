@@ -6,6 +6,7 @@ import {
   Inject,
   OnDestroy,
   PLATFORM_ID,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -27,6 +28,7 @@ import { FlAlertDirective } from '../../common_ui/fl_ui/fl-alert/fl-alert.direct
 import { FlErrorStateComponent } from '../../common_ui/fl_ui/fl-error-state/fl-error-state.component';
 import { FlButtonComponent } from '../../common_ui/fl_ui/fl-button/fl-button.component';
 import { FlCardDirective } from '../../common_ui/fl_ui/fl-card/fl-card.directive';
+import { FlCutoutAvatarComponent } from '../../common_ui/fl_ui/fl-cutout-avatar/fl-cutout-avatar.component';
 import { FlInputDirective } from '../../common_ui/fl_ui/fl-input/fl-input.directive';
 import { FlTagDirective } from '../../common_ui/fl_ui/fl-tag/fl-tag.directive';
 import { FlTooltipDirective } from '../../common_ui/fl_ui/fl-tooltip/fl-tooltip.directive';
@@ -35,6 +37,7 @@ import {
   TagFilterIcon,
 } from '../../common_ui/fl_ui/fl-tag-filter/fl-tag-filter.component';
 import { BlogService } from '../blog/blog.service';
+import { ThemeService } from '../../services/theme.service';
 import { FlCommentCardComponent } from '../../common_ui/fl_ui/fl-comment-card/fl-comment-card.component';
 import { FlCommentContentComponent } from '../../common_ui/fl_ui/fl-comment-content/fl-comment-content.component';
 import { FlCommentEditorComponent } from '../../common_ui/fl_ui/fl-comment-editor/fl-comment-editor.component';
@@ -125,6 +128,7 @@ interface NavSection {
     FlErrorStateComponent,
     FlButtonComponent,
     FlCardDirective,
+    FlCutoutAvatarComponent,
     FlInputDirective,
     FlTagDirective,
     FlTooltipDirective,
@@ -182,7 +186,22 @@ export class DesignComponent implements AfterViewInit, OnDestroy {
   readonly textClasses = TEXT_CLASSES;
   readonly markdownSample = MARKDOWN_SAMPLE;
 
+  /** 明暗对照区：容器用 data-fi-preview-theme 强制成对应主题，与整页当前主题无关 */
+  readonly themePreviews = [
+    { id: 'light', title: '明亮' },
+    { id: 'dark', title: '暗色' },
+  ];
+  readonly themeSwatchTokens = [
+    '--fi-bg-page',
+    '--fi-surface',
+    '--fi-bg-elevated',
+    '--fi-border',
+    '--fi-text',
+    '--fi-primary',
+  ];
+
   readonly sections: NavSection[] = [
+    { id: 'theme', title: '主题' },
     { id: 'color', title: '色彩' },
     { id: 'space', title: '间距' },
     { id: 'radius', title: '圆角' },
@@ -353,6 +372,7 @@ export class DesignComponent implements AfterViewInit, OnDestroy {
   private readonly host = inject(ElementRef);
   private readonly blog = inject(BlogService);
   private readonly message = inject(NzMessageService);
+  private readonly themeService = inject(ThemeService);
 
   /** /design 的消息提示演示：触发真实的 nz-message，样式即全站样式 */
   showMessage(type: 'success' | 'info' | 'warning' | 'error'): void {
@@ -365,7 +385,15 @@ export class DesignComponent implements AfterViewInit, OnDestroy {
     this.message[type](text);
   }
 
-  constructor(@Inject(PLATFORM_ID) private readonly platformId: object) {}
+  constructor(@Inject(PLATFORM_ID) private readonly platformId: object) {
+    // 主题切换后重新读取 token 值：本页展示的色值必须始终是当前主题的真实值
+    effect(() => {
+      this.themeService.theme();
+      if (isPlatformBrowser(this.platformId)) {
+        this.readTokenValues();
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId)) {

@@ -146,7 +146,16 @@
      1200px  宽屏分界（侧栏收拢、桌面网格）
    ============================================================ */
 
-:root {
+/* ============================================================
+   明亮主题（默认）
+   - `:root`：站点本体。
+   - `[data-fi-preview-theme='light']`：只给 /design 的明暗对照预览用，
+     把同一套真实 token 值套在一小块容器上，不影响整页主题。
+   ============================================================ */
+:root,
+[data-fi-preview-theme='light'] {
+  color-scheme: light;
+
   /* 安全区（刘海 / 底部 Home 指示条）。仅当 viewport-fit=cover 时有非零值，普通机型回落 0。 */
   --fi-safe-top: env(safe-area-inset-top, 0px);
   --fi-safe-right: env(safe-area-inset-right, 0px);
@@ -166,6 +175,31 @@
   --fi-bg-container: var(--fi-surface);
   --fi-bg-elevated: var(--fi-surface);
 
+  /* 固定顶栏与浮层遮罩：顶栏是独立表面角色，暗色下比页面底亮一档。 */
+  --fi-header-bg: #fff8f4;
+  --fi-mask: rgba(0, 0, 0, 0.45);
+  --fi-mask-soft: rgba(0, 0, 0, 0.35);
+  /* 覆盖在内容图片上的悬停遮罩与图标：不随主题变，图片本身的明暗不可预知。 */
+  --fi-image-hover-mask: rgba(0, 0, 0, 0.25);
+  --fi-text-on-media: #ffffff;
+
+  /* 浏览器表面 */
+  --fi-selection-bg: rgba(139, 90, 43, 0.18);
+  --fi-selection-text: #2f2117;
+
+  /* 深色小提示片（表情名等）：明亮模式下始终是深底浅字，暗色模式反过来 */
+  --fi-tip-bg: #2f2117;
+  --fi-tip-fg: #ffffff;
+
+  /* 品牌渐变：头像兜底、站长徽标共用 */
+  --fi-brand-gradient: linear-gradient(135deg, #8b5a2b 0%, #6a411d 100%);
+  /* 站长评论的暖色高亮与列表精选渐变 */
+  --fi-admin-comment-bg: linear-gradient(90deg, rgba(139, 90, 43, 0.07) 0%, transparent 100%);
+  --fi-highlight-bg: rgba(139, 90, 43, 0.15);
+  --fi-list-highlight-bg: linear-gradient(to right, rgba(139, 90, 43, 0.08), transparent 62%);
+  /* 便签纸的顶部高光：浅色纸上用白色，暗色纸上用浅文字色 */
+  --fi-note-highlight: rgba(255, 255, 255, 0.55);
+
   /* 边框：中性描边 / 强调描边（hover、时间轴线） */
   --fi-border: #e5e7eb;
   --fi-border-strong: #d0c0b0;
@@ -182,6 +216,14 @@
   --fi-code-bg: #2a1f18;
   --fi-code-bg-top: #30241c;
   --fi-code-fg: #f4ede6;
+  /* 代码块始终是深色表面，所以这组「白色叠加」在明暗两套里取值相同 */
+  --fi-code-border: rgba(255, 255, 255, 0.08);
+  --fi-code-lang: rgba(244, 237, 230, 0.35);
+  --fi-code-button-bg: rgba(255, 255, 255, 0.08);
+  --fi-code-button-bg-hover: rgba(255, 255, 255, 0.18);
+  --fi-code-button-border: rgba(255, 255, 255, 0.26);
+  --fi-code-button-border-hover: rgba(255, 255, 255, 0.4);
+  --fi-code-button-fg: #ffffff;
 
   /* 品牌色与语义色 */
   --fi-primary: #8b5a2b;
@@ -199,6 +241,14 @@
   --fi-shadow: 0 10px 26px rgba(58, 39, 22, 0.1);
   --fi-shadow-soft: 0 8px 18px rgba(58, 39, 22, 0.08);
   --fi-shadow-hover: 0 16px 30px rgba(58, 39, 22, 0.15);
+  /* 组件级阴影的暖色底：标签、社交圆钮等小面积阴影共用一组色通道 */
+  --fi-shadow-tint-rgb: 76 49 27;
+  --fi-shadow-header: 0 6px 18px rgba(92, 53, 26, 0.12);
+  --fi-shadow-fab: 0 4px 16px rgba(139, 90, 43, 0.35);
+  --fi-shadow-avatar: 0 12px 36px rgba(139, 90, 43, 0.2);
+  --fi-shadow-image: 0 3px 12px rgba(58, 39, 22, 0.08);
+  --fi-shadow-table: 0 2px 10px rgba(58, 39, 22, 0.05);
+  --fi-shadow-code: 0 4px 16px rgba(42, 31, 24, 0.14);
   --fi-radius-xs: 8px;
   --fi-radius-sm: 10px;
   --fi-radius-md: 14px;
@@ -241,6 +291,19 @@
   --fi-badge-gold: #96683a;
   --fi-badge-gold-strong: #8a5f30;
   --fi-badge-gray: #6b6b6b;
+  /* 待审核徽标（评论、想法），独立于语义色，保证底色上的文字可读 */
+  --fi-badge-pending-bg: #fef3c7;
+  --fi-badge-pending-border: #fde68a;
+  --fi-badge-pending-text: #92400e;
+
+  /* 提交热力图色阶：0 为无提交，1~5 逐级加深。
+     GitHub 贡献图与 /changelog 共用同一套，不再各自写一份近似值。 */
+  --fi-heat-empty: #ebedf0;
+  --fi-heat-1: #f2e6d5;
+  --fi-heat-2: #e3cba6;
+  --fi-heat-3: #c9a06a;
+  --fi-heat-4: #a5753f;
+  --fi-heat-5: #8b5a2b;
 
   /* 提示框的颜色按 nzType 走语义色（--fi-info / -success / -warning / -danger 各带 -bg），
      不再是这里一组独立的棕色变量；这里只留一个「没有类型类」时的兜底底色。
@@ -274,6 +337,8 @@
   --fi-motion-fast: 0.16s;
   --fi-motion-normal: 0.24s;
   --fi-motion-slow: 0.32s;
+  /* 整页主题揭示：比常规慢一档，圆形展开才有从容感 */
+  --fi-motion-reveal: 0.52s;
   --fi-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   /* hover 抬升行程：通用 -1px（导航/按钮/子菜单），卡片 -2px，表情格子 -4px。
      改 --fi-motion-lift 为 0px 可一键关掉全站通用抬升。 */
@@ -299,4 +364,140 @@
   --fi-font-weight-medium: 500;
   --fi-font-weight-semibold: 600;
   --fi-font-weight-bold: 700;
+}
+
+/* ============================================================
+   暗色主题
+   - `:root[data-theme='dark']`：站点本体，由 ThemeService / 首屏脚本写在 <html> 上。
+   - `[data-fi-preview-theme='dark']`：/design 的明暗对照预览容器。
+   只覆盖颜色 / 阴影 / 渐变；间距、字号、动效等结构 token 与主题无关。
+   ============================================================ */
+:root[data-theme='dark'],
+[data-fi-preview-theme='dark'] {
+  color-scheme: dark;
+
+  /* 底色：暖调石墨，页面底 → 表面 → 浮层逐级提亮 */
+  --fi-bg-page: #171513;
+  --fi-bg: var(--fi-bg-page);
+  --fi-bg-soft: #1b1815;
+  --fi-surface: #211e1b;
+  --fi-surface-soft: #29241f;
+  --fi-card-bg: var(--fi-surface);
+  --fi-card-bg-hover: var(--fi-surface-soft);
+  --fi-bg-container: var(--fi-surface);
+  --fi-bg-elevated: #302a24;
+
+  --fi-header-bg: var(--fi-surface);
+  --fi-mask: rgba(0, 0, 0, 0.65);
+  --fi-mask-soft: rgba(0, 0, 0, 0.55);
+  --fi-image-hover-mask: rgba(0, 0, 0, 0.45);
+  --fi-text-on-media: #ffffff;
+
+  --fi-selection-bg: rgba(216, 168, 121, 0.26);
+  --fi-selection-text: #f2e9df;
+
+  --fi-tip-bg: #ded3c7;
+  --fi-tip-fg: #171513;
+
+  --fi-brand-gradient: linear-gradient(135deg, #d8a879 0%, #c99563 100%);
+  --fi-admin-comment-bg: linear-gradient(90deg, rgba(216, 168, 121, 0.1) 0%, transparent 100%);
+  --fi-highlight-bg: rgba(216, 168, 121, 0.2);
+  --fi-list-highlight-bg: linear-gradient(to right, rgba(216, 168, 121, 0.1), transparent 62%);
+  --fi-note-highlight: rgba(222, 211, 199, 0.08);
+
+  /* 边框与文字 */
+  --fi-border: #3c352e;
+  --fi-border-strong: #5a4a3c;
+  --fi-text: #ded3c7;
+  --fi-text-heading: #f2e9df;
+  --fi-text-body: #ded3c7;
+  --fi-text-caption: #b6a797;
+  --fi-text-muted: var(--fi-text-caption);
+  --fi-text-inverse: #2a1e14;
+
+  /* 代码块：比页面底再深一档，正文保持暖白 */
+  --fi-code-bg: #13110f;
+  --fi-code-bg-top: #1d1915;
+  --fi-code-fg: #e6dbd0;
+  --fi-code-border: rgba(255, 255, 255, 0.08);
+  --fi-code-lang: rgba(244, 237, 230, 0.35);
+  --fi-code-button-bg: rgba(255, 255, 255, 0.08);
+  --fi-code-button-bg-hover: rgba(255, 255, 255, 0.18);
+  --fi-code-button-border: rgba(255, 255, 255, 0.26);
+  --fi-code-button-border-hover: rgba(255, 255, 255, 0.4);
+  --fi-code-button-fg: #ffffff;
+
+  /* 品牌色：暗色下提亮，保证在深底上的链接与强调可读 */
+  --fi-primary: #d8a879;
+  --fi-primary-hover: #e6ba8d;
+  --fi-primary-active: #c99563;
+  --fi-primary-outline: rgba(216, 168, 121, 0.26);
+
+  /* 语义色：前景提亮、底色压深，保持「浅底深字」以外的暗色语义 */
+  --fi-success: #a8ce87;
+  --fi-success-bg: #263324;
+  --fi-warning: #e4bc74;
+  --fi-warning-bg: #382d1c;
+  --fi-danger: #e89589;
+  --fi-danger-bg: #392522;
+  --fi-info: #95bcd9;
+  --fi-info-bg: #24323e;
+
+  /* 阴影：统一改成黑色投影 */
+  --fi-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  --fi-shadow-soft: 0 8px 18px rgba(0, 0, 0, 0.22);
+  --fi-shadow-hover: 0 16px 30px rgba(0, 0, 0, 0.36);
+  --fi-shadow-tint-rgb: 0 0 0;
+  --fi-shadow-header: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --fi-shadow-fab: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --fi-shadow-avatar: 0 12px 36px rgba(0, 0, 0, 0.4);
+  --fi-shadow-image: 0 3px 12px rgba(0, 0, 0, 0.35);
+  --fi-shadow-table: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --fi-shadow-code: 0 4px 16px rgba(0, 0, 0, 0.45);
+
+  /* 标签：深底暖字，hover 仍有可见变化 */
+  --fi-tag-bg: #342a20;
+  --fi-tag-border: #5a4633;
+  --fi-tag-text: #e5c39f;
+  --fi-tag-bg-hover: #433326;
+  --fi-tag-border-hover: #76583d;
+  --fi-tag-text-hover: #f0d2b1;
+
+  /* 留言墙纸张：保留五种低饱和色相区分，但整体压深，文字改用 --fi-text */
+  --fi-note-paper-cream: #342f27;
+  --fi-note-paper-apricot: #3a3027;
+  --fi-note-paper-blush: #3a2d2c;
+  --fi-note-paper-oat: #302d28;
+  --fi-note-paper-sage: #2c342d;
+
+  /* 状态角标：保留深底白字的方向 */
+  --fi-badge-gold: #76502e;
+  --fi-badge-gold-strong: #684627;
+  --fi-badge-gray: #57524d;
+  --fi-badge-pending-bg: #3b301b;
+  --fi-badge-pending-border: #6b5527;
+  --fi-badge-pending-text: #f0ce87;
+
+  /* 热力图：无提交格融入页面，最高级用提亮后的暖棕 */
+  --fi-heat-empty: #26231f;
+  --fi-heat-1: #332c25;
+  --fi-heat-2: #45382a;
+  --fi-heat-3: #5e4933;
+  --fi-heat-4: #7c5d3c;
+  --fi-heat-5: #b98a5c;
+
+  --fi-alert-bg: #2a211b;
+
+  /* 表单：边界要看得见，placeholder 仍满足可读性 */
+  --fi-form-bg: #26221e;
+  --fi-form-bg-hover: #302a24;
+  --fi-form-bg-disabled: #1e1b18;
+  --fi-form-text: var(--fi-text);
+  --fi-form-placeholder: #a99a89;
+  --fi-form-border: #82705e;
+  --fi-form-border-hover: #a18263;
+  --fi-form-border-focus: color-mix(in srgb, var(--fi-primary) 55%, var(--fi-form-border));
+  --fi-form-disabled-border: #494139;
+  --fi-form-disabled-text: #83776b;
+  --fi-form-focus-ring: 0 0 0 3px color-mix(in srgb, var(--fi-primary) 16%, transparent);
 }

@@ -57,14 +57,34 @@
         }
       </ul>
     </nav>
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="themeService.toggle($event)"
+      [attr.aria-label]="themeService.isDark() ? '切换到明亮模式' : '切换到暗色模式'"
+      [attr.aria-pressed]="themeService.isDark()"
+    >
+      <span nz-icon [nzType]="themeService.isDark() ? 'sun' : 'moon'" nzTheme="outline"></span>
+    </button>
   </div>
 }
 
 @if (isMobile) {
   <div class="header header-mobile-bar" @QuickDown>
-    <button class="mobile-menu-trigger" (click)="mobileMenu()" aria-label="打开导航">
-      <span nz-icon nzType="menu" nzTheme="outline"></span>
-    </button>
+    <div class="mobile-bar-left">
+      <button class="mobile-menu-trigger" (click)="mobileMenu()" aria-label="打开导航">
+        <span nz-icon nzType="menu" nzTheme="outline"></span>
+      </button>
+      <button
+        type="button"
+        class="theme-toggle theme-toggle--mobile"
+        (click)="themeService.toggle($event)"
+        [attr.aria-label]="themeService.isDark() ? '切换到明亮模式' : '切换到暗色模式'"
+        [attr.aria-pressed]="themeService.isDark()"
+      >
+        <span nz-icon [nzType]="themeService.isDark() ? 'sun' : 'moon'" nzTheme="outline"></span>
+      </button>
+    </div>
     <a class="mobile-brand" routerLink="/">
       <span class="mobile-brand-icon">&#10047;</span>
       <span class="mobile-brand-text">花墨</span>

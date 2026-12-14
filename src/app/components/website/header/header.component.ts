@@ -11,6 +11,7 @@ import { NzDropdownModule } from 'ng-zorro-antd/dropdown';
 import { NzDrawerModule, NzDrawerService } from 'ng-zorro-antd/drawer';
 import { FlCardDirective } from '../../../common_ui/fl_ui/fl-card/fl-card.directive';
 import { RoutePrefetchService } from '../../../services/route-prefetch.service';
+import { ThemeService } from '../../../services/theme.service';
 
 interface MenuItem {
   title: string;
@@ -41,6 +42,7 @@ interface MenuItem {
 })
 export class HeaderComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
+  readonly themeService = inject(ThemeService);
   MenuList: MenuItem[] = [
     {
       title: '首页',

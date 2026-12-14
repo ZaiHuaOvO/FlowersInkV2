@@ -117,3 +117,53 @@
 - 没有屏幕阅读器与真机测试。
 - 截图来自无头 Chrome（`scripts/visual-check.mjs`），是本项目可复现的视觉验收方式；预览面板自身的渲染不可靠，不作为证据。
 - 剩余 81 处裸色 / 118 处裸字号仍在页面私有样式里，按批次继续收敛（见迁移计划）。
+
+## 7. 明暗主题改造（2026-12-14）
+
+- 基线：`master` / `592be80`；改动尚未提交，位于工作区。
+- 目标：在不改变浅色视觉与布局的前提下，加入明亮 / 暗色两套主题、页头开关、持久化与首屏防闪。
+
+### 7.1 扫描口径与结果
+
+| 指标 | 改造前 | 改造后 |
+|---|---|---|
+| CSS 裸色字面量（不含 `fi-tokens.css` 与 `var()` 回退） | 243 行 / 29 文件 | **2 行 / 2 文件**（媒体黑色投影） |
+| HTML / TS / SVG 内联色 | 11 处 / 9 文件 | 4 处有意保留 + 主题启动常量 |
+| `--fi-*` token（唯一名字） | 109 | 156（两套值共 254 条定义） |
+| `transition: all` | 15 | 0 |
+| 未定义 `--fi-*` 引用 | — | 8 个运行时钩子，均带 fallback |
+| `filter: invert()` / 整体反色 | — | 0 |
+
+改造前的后台审计工作流（7 个 agent）对 `shared-ui`、`markdown-comments`、`shell`、页面层共登记 274 条色值 / 阴影 / 内联色；逐条迁移结果如上。剩余 `var(--fi-…, #浅色)` 回退 83 处（comment 43、emoji picker 22、markdown-comment 9、equipment 4、其他 5），仅在 token 缺失时生效，不构成第二套主题。
+
+### 7.2 例外登记（新增）
+
+| 例外 | 范围 | 原因 | 处理 |
+|---|---|---|---|
+| 代码块 Prism 语法配色 | `markdown-zaihua.css` 的 `.token.*` | 代码块在明暗两套主题下都保持深色表面，语法色只作用于深底 | 固定值保留；已加源码注释 |
+| 媒体黑色遮罩 / 投影 | `heart.component.css:421`、`life-dialog.component.css:202` | 图片内容明暗不可预知，黑色半透明投影是内容层效果 | 允许 `rgba(0,0,0,…)` |
+| 永久图标品牌蓝 | `svg/forever/forever.html` | 品牌标识原色，不随主题 | 保留 `#2594FF` |
+| 身份标签底色 | `fl-comment-card`、`fl-idea-popover` 的 `[style.background]`，TS 兜底 `#c06078` | 由 ERP / API 下发，主站不改色 | 数据驱动例外 |
+| 主题启动常量 | `index.html`、`theme.service.ts` | 样式加载前需要 `theme-color` 兜底值 | 仅这两处 |
+| 运行时 CSS 钩子 | `--fi-note-*`、`--fi-skeleton-bg`、`--fi-hero-b-shift`、`--fi-ink-spin` | 由 Angular 内联样式或 JS 写入，CSS 侧均带 fallback | 不设为 token |
+
+### 7.3 验证
+
+| 项 | 结果 |
+|---|---|
+| `npm run lint:css` | 0 error，86 warning（既有 `var()` 回退与 Prism 固定色，均在上表 / 回退清单内） |
+| `npm run build:prod` | 通过；Initial total 1.76 MB / gzip 347.04 kB；`design-component` lazy 107.49 kB |
+| `npm run test` | 仓库无 `*.spec.ts`；Karma 在本机无法捕获 ChromeHeadless（60s 超时）。该项无测试可执行，不等于通过 |
+| 视觉基线（浅色） | HEAD `592be80` 与改造后 `npm run visual -- --viewports 375,768,1440 --theme light` 对比：14 处差异，全部为 `color-mix()` 序列化（8）、`#fff` → `--fi-text-inverse`（4 处 tag-count、2 处首页菜单），无布局 / 尺寸差异 |
+| 暗色逐页 | 375 / 768 / 1440 × `/`、`/blog/all`、`/blog/blog-detail/0`、`/life`、`/about`、`/link`、`/circle`、`/game`、`/book`、`/equipment`、`/changelog`、`/design`、`/donate`，共 39 张截图；另补 404 三档 |
+| 浮层 | 移动抽屉、点滴详情 modal、图片预览 mask、dropdown / tooltip / popover 的计算样式均为暗色 token；遮罩 `rgba(0,0,0,.65)` |
+| 主题切换 | View Transitions 整页圆形揭示（`--fi-motion-reveal` 520ms），从开关位置展开；快照期间冻结元素自身 transition，避免边框 / 卡片混入中间色；不支持时回退 240ms 颜色过渡 |
+| 开关与启动 | `visual-check.mjs --toggle-check` 8 项全通过：起始浅色、点击转暗、View Transition 命中 `fi-theme-reveal`、过渡类清理、刷新保持、回切浅色、首屏在 `readyState=loading` 时已落 `dark`、storage 抛错时回退浅色 |
+| 布局 / 可读性抽查 | 页头导航（活动项反色底、非活动项主色）、留言墙便签（`#ded3c7` on `#342f27`）、友链、`/design` 双主题对照卡均正常 |
+| 头像替换 | 首页精选卡片（196px）与博客详情作者卡（64px）改用 `fl-cutout-avatar`：透明抠图 + 耳朵破圈，底盘随 `--fi-surface`；明暗两档裁切图核对，无白底、无裁切异常 |
+
+### 7.4 仍未覆盖
+
+- 没有真机、屏幕阅读器与键盘全量遍历；触控目标按 CSS 44×44 核对。
+- 页面内容来自线上 API，截图中的条目会随数据变化；计算样式对比不受影响。
+- 预览面板会冻结 CSS 过渡（环境节流），主题切换验收以 `--toggle-check` 的无头 Chrome 结果为准。

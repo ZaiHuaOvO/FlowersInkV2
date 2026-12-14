@@ -126,7 +126,7 @@
     line-height: 1.4;
     z-index: 1;
     border-top-right-radius: var(--fi-radius-md) !important;
-    background: rgba(139, 90, 43, 0.10) !important;
+    background: color-mix(in srgb, var(--fi-primary) 10%, transparent) !important;
     color: var(--fi-primary) !important;
 }
 

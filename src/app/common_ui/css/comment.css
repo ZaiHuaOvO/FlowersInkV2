@@ -152,7 +152,7 @@ fl-comment-content {
 .fc-identity-name {
   font-weight: 600;
   font-size: 14px;
-  color: var(--fi-text-primary, #2f2117);
+  color: var(--fi-text);
 }
 
 .fc-identity-email {
@@ -196,7 +196,7 @@ fl-comment-content {
 .fc-card--zaihua {
   padding-left: 12px;
   border-radius: 0 8px 8px 0;
-  background: linear-gradient(90deg, rgba(139, 90, 43, 0.07) 0%, transparent 100%);
+  background: var(--fi-admin-comment-bg);
 }
 
 .fc-card-body {
@@ -237,8 +237,8 @@ fl-comment-content {
   height: var(--fc-avatar-size, 40px);
   border-radius: 50%;
   border: 2px solid var(--fi-border-strong, #d0c0b0);
-  background: linear-gradient(135deg, #8b5a2b 0%, #6a411d 100%);
-  color: #fff;
+  background: var(--fi-brand-gradient);
+  color: var(--fi-text-inverse);
   font-weight: 700;
   font-size: calc(var(--fc-avatar-size, 40px) * 0.42);
   user-select: none;
@@ -258,13 +258,13 @@ fl-comment-content {
 .fc-name {
   font-weight: 600;
   font-size: 14px;
-  color: var(--fi-text-primary, #2f2117);
+  color: var(--fi-text);
 }
 
 .fc-name--link {
   color: var(--fi-primary-active, #6a411d);
   text-decoration: none;
-  border-bottom: 1px solid rgba(139, 90, 43, 0.2);
+  border-bottom: 1px solid color-mix(in srgb, var(--fi-primary) 20%, transparent);
   transition: color 0.2s, border-color 0.2s;
 }
 
@@ -285,8 +285,8 @@ fl-comment-content {
   gap: 2px;
   padding: 1px 7px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #8b5a2b 0%, #7a4d23 100%);
-  color: #fff;
+  background: var(--fi-brand-gradient);
+  color: var(--fi-text-inverse);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.6;
@@ -298,10 +298,10 @@ fl-comment-content {
   align-items: center;
   gap: 3px;
   padding: 1px 7px;
-  border: 1px solid #fde68a;
+  border: 1px solid var(--fi-badge-pending-border);
   border-radius: 12px;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--fi-badge-pending-bg);
+  color: var(--fi-badge-pending-text);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.6;
@@ -315,7 +315,7 @@ fl-comment-content {
   align-items: center;
   padding: 1px 7px;
   border-radius: 12px;
-  color: #fff;
+  color: var(--fi-text-on-media);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.6;
@@ -398,8 +398,8 @@ fl-comment-content {
   height: 28px;
   border-radius: 50%;
   border: 1px solid var(--fi-border-strong, #d0c0b0);
-  background: linear-gradient(135deg, #8b5a2b 0%, #6a411d 100%);
-  color: #fff;
+  background: var(--fi-brand-gradient);
+  color: var(--fi-text-inverse);
   font-weight: 700;
   font-size: 12px;
   user-select: none;
@@ -414,13 +414,13 @@ fl-comment-content {
 .fc-reply-identity-name {
   font-weight: 600;
   font-size: 13px;
-  color: var(--fi-text-primary, #2f2117);
+  color: var(--fi-text);
 }
 
 .fc-reply-identity-link {
   color: var(--fi-primary-active, #6a411d);
   text-decoration: none;
-  border-bottom: 1px solid rgba(139, 90, 43, 0.45);
+  border-bottom: 1px solid color-mix(in srgb, var(--fi-primary) 45%, transparent);
   transition: color 0.2s, border-color 0.2s;
 }
 

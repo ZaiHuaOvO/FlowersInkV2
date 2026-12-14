@@ -146,7 +146,7 @@
 .mobile-menu-item.active {
   background: var(--fi-primary);
   border-color: var(--fi-primary);
-  color: #ffffff;
+  color: var(--fi-text-inverse);
   font-weight: 600;
 }
 
@@ -194,7 +194,7 @@
 }
 
 .mobile-menu-item.active .mobile-menu-item-icon {
-  color: #ffffff;
+  color: var(--fi-text-inverse);
 }
 .mobile-menu-item.active-parent .mobile-menu-item-icon {
   color: var(--fi-primary);
@@ -297,7 +297,7 @@
 }
 
 .mobile-submenu-item.active .mobile-submenu-dot {
-  background: #ffffff;
+  background: var(--fi-text-inverse);
 }
 
 
@@ -306,7 +306,7 @@
 
 .mobile-submenu-item.active {
   background: var(--fi-primary);
-  color: #ffffff;
+  color: var(--fi-text-inverse);
   font-weight: 600;
 }
 

@@ -42,7 +42,7 @@
   width: 75px;
   height: 75px;
   object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgba(58, 39, 22, 0.2));
+  filter: drop-shadow(0 4px 8px rgb(var(--fi-shadow-tint-rgb) / 0.2));
   transition: transform var(--fi-motion-fast) var(--fi-ease-standard);
 }
 

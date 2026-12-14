@@ -725,14 +725,14 @@ nz-anchor {
   border: none;
   border-radius: var(--fi-radius-md);
   background: var(--fi-primary);
-  color: #fff;
+  color: var(--fi-text-inverse);
   font-size: var(--fi-font-size-xs);
   font-weight: var(--fi-font-weight-medium);
   line-height: 1;
   padding: 7px 14px;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(58, 39, 22, 0.22);
+  box-shadow: var(--fi-shadow);
   transition: background var(--fi-motion-fast) var(--fi-ease-standard);
 }
 

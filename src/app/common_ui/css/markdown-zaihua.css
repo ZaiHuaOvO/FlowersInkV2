@@ -313,8 +313,8 @@
   background: linear-gradient(180deg, var(--fi-code-bg-top), var(--md-code-bg) 64px);
   color: var(--md-code-fg);
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 16px rgba(42, 31, 24, 0.14);
+  border: 1px solid var(--fi-code-border);
+  box-shadow: var(--fi-shadow-code);
   padding: 1.55rem 1rem 1.25rem;
   overflow-x: auto;
   line-height: 1.65;
@@ -342,7 +342,7 @@
   left: 0.9rem;
   font-size: 0.68rem;
   font-family: var(--fi-font-base);
-  color: rgba(244, 237, 230, 0.35);
+  color: var(--fi-code-lang);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   pointer-events: none;
@@ -373,19 +373,19 @@
 
 #currentAnchor .markdown-clipboard-toolbar .markdown-clipboard-button {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  border: 1px solid var(--fi-code-button-border);
+  background: var(--fi-code-button-bg);
+  color: var(--fi-code-button-fg);
   border-radius: 8px;
   font-size: 12px;
   padding: 2px 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 #currentAnchor .markdown-clipboard-toolbar .markdown-clipboard-button:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: var(--fi-code-button-bg-hover);
+  border-color: var(--fi-code-button-border-hover);
 }
 
 /* ===== 水平分割线（中间带小花饰） ===== */
@@ -422,7 +422,7 @@
   border-collapse: collapse;
   font-size: 0.9rem;
   border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(58, 39, 22, 0.05);
+  box-shadow: var(--fi-shadow-table);
 }
 
 #currentAnchor thead th:first-child {
@@ -482,7 +482,7 @@
   margin: 1.5rem auto;
   border-radius: 12px;
   border: 1px solid var(--md-divider);
-  box-shadow: 0 3px 12px rgba(58, 39, 22, 0.08);
+  box-shadow: var(--fi-shadow-image);
 }
 
 #currentAnchor figure img {
@@ -506,7 +506,7 @@
   background: var(--md-code-inline-bg);
   padding: 0.12rem 0.45rem;
   color: var(--md-body);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 0 rgb(var(--fi-shadow-tint-rgb) / 0.05);
 }
 
 /* ===== 折叠块 ===== */
@@ -547,7 +547,9 @@
   accent-color: var(--md-brand);
 }
 
-/* ===== 代码高亮行号 / 标记（Prism 兼容，暖调配色） ===== */
+/* ===== 代码高亮行号 / 标记（Prism 兼容，暖调配色） =====
+   代码块在明暗两套主题里都是深色表面，这组语法色只作用于深底之上，
+   因此不随主题切换；已在 design-system-audit.md 登记为保留例外。 */
 #currentAnchor .token.comment,
 #currentAnchor .token.prolog,
 #currentAnchor .token.doctype,

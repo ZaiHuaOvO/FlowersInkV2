@@ -76,7 +76,7 @@
 .life-card-tag.ant-tag.tag-game,
 .life-card-tag.ant-tag.tag-excerpt,
 .life-card-tag.ant-tag.tag-default {
-  background: rgba(139, 90, 43, 0.10) !important;
+  background: color-mix(in srgb, var(--fi-primary) 10%, transparent) !important;
   color: var(--fi-primary) !important;
 }
 
@@ -178,7 +178,7 @@
 .image-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--fi-image-hover-mask);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;
@@ -198,7 +198,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--fi-text-on-media);
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
   transform: scale(0.85);
   transition: transform var(--fi-motion-fast) var(--fi-ease-standard);

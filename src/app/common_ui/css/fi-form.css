@@ -108,5 +108,6 @@ textarea.fl-input-control.ant-input {
 .ant-select-dropdown {
   border: 1px solid var(--fi-border);
   border-radius: var(--fi-radius-sm);
+  background: var(--fi-bg-elevated);
   box-shadow: var(--fi-shadow-soft);
 }

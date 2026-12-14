@@ -235,28 +235,28 @@
 }
 
 .heat-cell-l1 {
-  background: #f2e6d5;
-  border-color: #f2e6d5;
+  background: var(--fi-heat-1);
+  border-color: var(--fi-heat-1);
 }
 
 .heat-cell-l2 {
-  background: #e3cba6;
-  border-color: #e3cba6;
+  background: var(--fi-heat-2);
+  border-color: var(--fi-heat-2);
 }
 
 .heat-cell-l3 {
-  background: #c9a06a;
-  border-color: #c9a06a;
+  background: var(--fi-heat-3);
+  border-color: var(--fi-heat-3);
 }
 
 .heat-cell-l4 {
-  background: #a5753f;
-  border-color: #a5753f;
+  background: var(--fi-heat-4);
+  border-color: var(--fi-heat-4);
 }
 
 .heat-cell-l5 {
-  background: #8b5a2b;
-  border-color: #8b5a2b;
+  background: var(--fi-heat-5);
+  border-color: var(--fi-heat-5);
 }
 
 .heatmap-legend {
@@ -447,7 +447,7 @@
   border: 0;
   background: var(--fi-primary);
   color: var(--fi-text-inverse);
-  box-shadow: 0 4px 16px rgba(139, 90, 43, 0.35);
+  box-shadow: var(--fi-shadow-fab);
   cursor: pointer;
   display: none;
   align-items: center;
@@ -464,7 +464,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--fi-z-popover);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--fi-mask-soft);
   display: flex;
   align-items: flex-end;
   animation: overlayFadeIn 0.2s ease;
@@ -548,7 +548,8 @@
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all var(--fi-motion-fast) var(--fi-ease-standard);
+  transition: background-color var(--fi-motion-fast) var(--fi-ease-standard),
+    color var(--fi-motion-fast) var(--fi-ease-standard);
 }
 
 .mobile-nav-month-btn.active {

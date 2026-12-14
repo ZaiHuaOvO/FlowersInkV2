@@ -112,15 +112,15 @@
   width: 11px;
   height: 11px;
   border-radius: 2.5px;
-  background: #ebedf0;
+  background: var(--fi-heat-empty);
 }
 
-/* 站点主色（暖棕）色阶，与 /changelog 热力图同源；0 即无提交灰块 */
-.gh-cell--0 { background: #ebedf0; }
-.gh-cell--1 { background: #f2e6d5; }
-.gh-cell--2 { background: #e0c69b; }
-.gh-cell--3 { background: #b98f55; }
-.gh-cell--4 { background: #8b5a2b; }
+/* 与 /changelog 热力图共用站内暖棕色阶；0 即无提交 */
+.gh-cell--0 { background: var(--fi-heat-empty); }
+.gh-cell--1 { background: var(--fi-heat-1); }
+.gh-cell--2 { background: var(--fi-heat-2); }
+.gh-cell--3 { background: var(--fi-heat-4); }
+.gh-cell--4 { background: var(--fi-heat-5); }
 
 /* ── 图例（跟随图体右缘对齐） ── */
 .gh-legend {

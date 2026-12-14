@@ -15,7 +15,27 @@
   <meta name="keywords" content="花墨,再花,个人博客,随笔,书评,影评,游戏,技术博客,前端开发">
   <meta name="robots" content="index, follow">
   <meta name="application-name" content="花墨">
-  <meta name="theme-color" content="#8b5a2b">
+  <meta name="theme-color" content="#fff8f3">
+  <!--
+    首屏主题：在样式首次绘制前应用已保存的选择，避免暗色页面先闪出亮色。
+    与 src/app/services/theme.service.ts 共用 localStorage key（fi-theme）和取值。
+    部署环境 CSP 只限制 frame-ancestors / object-src / base-uri，不会拦截本段内联脚本。
+  -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('fi-theme');
+        var theme = stored === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', theme === 'dark' ? '#171513' : '#fff8f3');
+        }
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
   <!--
     all：文件将被检索，且页面上的链接可以被查询；
     none：文件将不被检索，且页面上的链接不可以被查询；(和 "noindex, no follow" 起相同作用)

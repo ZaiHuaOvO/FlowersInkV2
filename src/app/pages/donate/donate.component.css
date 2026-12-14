@@ -80,7 +80,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 4px solid var(--fi-surface);
-  box-shadow: 0 10px 30px rgba(139, 90, 43, 0.18);
+  box-shadow: var(--fi-shadow-avatar);
 }
 
 .donate-title {
