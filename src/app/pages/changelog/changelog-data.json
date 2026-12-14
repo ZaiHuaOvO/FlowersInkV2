@@ -5,8 +5,26 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 515,
+  "total": 517,
   "records": [
+    {
+      "uid": "f6e3c10",
+      "type": "fix",
+      "date": "2026-12-14",
+      "desc": "修复评论区与友圈头像无法加载、只显示昵称首字的问题",
+      "important": false,
+      "repo": "api",
+      "sha": "f6e3c101826425281b3360f7a64d788a44229f2c"
+    },
+    {
+      "uid": "65315cb",
+      "type": "fix",
+      "date": "2026-12-14",
+      "desc": "修复友链卡片头像加载失败、只显示首字的问题",
+      "important": false,
+      "repo": "site",
+      "sha": "65315cb968d4e066c5f64b693a511c56989c425d"
+    },
     {
       "uid": "95be110",
       "type": "feat",
