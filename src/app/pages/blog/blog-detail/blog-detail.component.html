@@ -210,7 +210,7 @@
         </div>
         <nz-divider></nz-divider>
         @if (commentSource; as source) {
-        <fl-comment-board id="comment" [source]="source" title="评论"></fl-comment-board>
+        <fl-comment-board id="comment" [source]="source" title="评论" [maxlength]="5000"></fl-comment-board>
         }
         }
       </nz-spin>

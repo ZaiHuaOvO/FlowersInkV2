@@ -14,6 +14,7 @@ import { FlInputDirective } from '../fl-input/fl-input.directive';
 export interface CommentEditDialogData {
   comment: CommentItem;
   source: CommentSource;
+  maxlength?: number;
 }
 
 export interface CommentEditResult {
@@ -45,6 +46,8 @@ export interface CommentEditResult {
 })
 export class FlCommentEditDialogComponent {
   private readonly data: CommentEditDialogData = inject(NZ_MODAL_DATA);
+
+  readonly maxlength = this.data.maxlength ?? 500;
 
   content = '';
   name = '';

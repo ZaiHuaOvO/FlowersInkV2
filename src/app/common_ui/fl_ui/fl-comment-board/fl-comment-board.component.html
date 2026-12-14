@@ -62,7 +62,7 @@
         [identity]="form"
         [disabled]="submitting"
         [rows]="4"
-        [maxlength]="500"
+        [maxlength]="maxlength"
         placeholder="写下你的想法吧 (๑•̀ㅂ•́)و✧ - 支持 Markdown 格式哦！"
       >
         <div fcEditorActions nz-flex nzAlign="center" nzGap="middle">
@@ -174,7 +174,7 @@
         [identity]="form"
         [disabled]="replySubmitting"
         [rows]="3"
-        [maxlength]="500"
+        [maxlength]="maxlength"
         placeholder="写下你的回复..."
       >
         <div fcEditorActions nz-flex nzAlign="center" nzGap="small">

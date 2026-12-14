@@ -7,7 +7,7 @@
     <input nz-input flInput placeholder="网站（可选）" [(ngModel)]="website" [disabled]="submitting" maxlength="255" />
     <input nz-input flInput placeholder="头像链接（可选）" [(ngModel)]="avatarUrl" [disabled]="submitting" maxlength="500" />
   </div>
-  <textarea nz-input rows="4" maxlength="500" placeholder="修改你的评论内容..." [(ngModel)]="content" [disabled]="submitting"></textarea>
+  <textarea nz-input rows="4" [maxlength]="maxlength" placeholder="修改你的评论内容..." [(ngModel)]="content" [disabled]="submitting"></textarea>
   <flower-simple-captcha [scene]="captchaScene" #captcha [disabled]="submitting" [inline]="true"></flower-simple-captcha>
   <div class="edit-actions" nz-flex nzJustify="flex-end" nzGap="small">
     <fl-button (click)="cancel()">取消</fl-button>

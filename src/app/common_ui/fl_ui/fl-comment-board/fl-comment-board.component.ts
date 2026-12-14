@@ -104,6 +104,9 @@ export class FlCommentBoardComponent implements OnInit, OnChanges, OnDestroy {
   /** 强制全部展示（点滴详情弹窗用），此时不出现「展开全部评论」 */
   @Input() showAll = false;
 
+  /** 评论与回复输入框的字数上限；博客详情传 5000，其余场景沿用 500 */
+  @Input() maxlength = 500;
+
   /**
    * 首次展开前不拉取评论（点滴列表用：评论数为 0 的条目没必要在页面加载时
    * 各发一个请求）。置为 true 时必须配合 `open` 使用，展开后才会 fetch。
@@ -344,7 +347,7 @@ export class FlCommentBoardComponent implements OnInit, OnChanges, OnDestroy {
       nzMaskClosable: false,
       nzFooter: null,
       nzContent: FlCommentEditDialogComponent,
-      nzData: { comment, source: this.source },
+      nzData: { comment, source: this.source, maxlength: this.maxlength },
     });
     modalRef.afterClose.subscribe((result: CommentEditResult | null) => {
       if (!result) {
