@@ -5,8 +5,26 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 513,
+  "total": 515,
   "records": [
+    {
+      "uid": "95be110",
+      "type": "feat",
+      "date": "2026-12-14",
+      "desc": "全站支持明暗主题切换，选择会被记住，刷新不闪屏",
+      "important": true,
+      "repo": "site",
+      "sha": "95be110aa76eab4a78d2f59a5c55e2b889272868"
+    },
+    {
+      "uid": "95be110",
+      "type": "style",
+      "date": "2026-12-14",
+      "desc": "首页精选卡片与博客详情的头像改为透明抠图，融入卡片",
+      "important": false,
+      "repo": "site",
+      "sha": "95be110aa76eab4a78d2f59a5c55e2b889272868"
+    },
     {
       "uid": "b1edbd3",
       "type": "feat",
