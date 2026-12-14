@@ -5,8 +5,26 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 511,
+  "total": 513,
   "records": [
+    {
+      "uid": "b1edbd3",
+      "type": "feat",
+      "date": "2026-12-14",
+      "desc": "博客评论区字数上限由 500 提升到 5000",
+      "important": false,
+      "repo": "site",
+      "sha": "b1edbd3068e6b23f7a72a1f17f8af65339fa0541"
+    },
+    {
+      "uid": "4202ea7",
+      "type": "feat",
+      "date": "2026-12-14",
+      "desc": "文章评论提交与编辑同步支持最多 5000 字",
+      "important": false,
+      "repo": "api",
+      "sha": "4202ea7a699630e16f8dc3afc450eaa869ec6648"
+    },
     {
       "uid": "3a7abab",
       "type": "feat",
