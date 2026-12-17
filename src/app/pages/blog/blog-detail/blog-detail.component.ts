@@ -84,6 +84,34 @@ import {
  */
 const ANCHOR_TOP_OFFSET = 96 + getSafeTopInset();
 
+/** 图片后引用作为图注渲染时的文字上限，超过则保留为普通引用 */
+const IMAGE_CAPTION_MAX_LENGTH = 100;
+
+/** 引用里出现这些元素就不是简短图注，保留普通引用样式 */
+const CAPTION_BLOCKED_SELECTOR = [
+  'img',
+  'video',
+  'audio',
+  'iframe',
+  'svg',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'ul',
+  'ol',
+  'pre',
+  'table',
+  'blockquote',
+  'hr',
+  'details',
+  'figure',
+  'section',
+  'div',
+].join(',');
+
 @Component({
   selector: 'flower-blog-detail',
   standalone: true,
@@ -423,6 +451,7 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
 
+    this.enhanceImageCaptions();
     this.injectHeadingAnchors();
     this.wrapTables();
     this.bindExternalLinks();
@@ -496,6 +525,80 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
       const columns = table.querySelectorAll('thead th').length || 1;
       table.style.minWidth = `${columns * 110}px`;
     });
+  }
+
+  /**
+   * 把「图片 + 紧跟的引用」改写成 figure/figcaption 图注。
+   * 只在两者直接相邻、引用内容简单且文字不超过上限时转换；
+   * 必须原样移动节点（不裁剪空白文本节点），否则想法锚点的全局字符轴会错位。
+   */
+  private enhanceImageCaptions(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const container = this.el.nativeElement.querySelector(
+      '#currentAnchor'
+    ) as HTMLElement | null;
+    if (!container) return;
+
+    const paragraphs = Array.from(
+      container.querySelectorAll<HTMLParagraphElement>('p')
+    );
+    for (const paragraph of paragraphs) {
+      if (!paragraph.isConnected) continue;
+      if (paragraph.closest('blockquote, figcaption, figure.md-figure')) continue;
+
+      const img = this.trailingImageOf(paragraph);
+      if (!img) continue;
+
+      const next = paragraph.nextElementSibling;
+      if (!next || next.tagName !== 'BLOCKQUOTE') continue;
+      const blockquote = next as HTMLElement;
+      if (blockquote.querySelector(CAPTION_BLOCKED_SELECTOR)) continue;
+
+      const captionText = (blockquote.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (!captionText || captionText.length > IMAGE_CAPTION_MAX_LENGTH) continue;
+
+      const parent = paragraph.parentNode;
+      if (!parent) continue;
+
+      const figure = document.createElement('figure');
+      figure.className = 'md-figure';
+      const figcaption = document.createElement('figcaption');
+      while (blockquote.firstChild) {
+        figcaption.appendChild(blockquote.firstChild);
+      }
+
+      // 图片前还有文字行时保留原段落，只把图片移进 figure
+      const hasOtherContent = Array.from(paragraph.childNodes).some(
+        (node) => node !== img
+      );
+      if (hasOtherContent) {
+        parent.insertBefore(figure, blockquote);
+      } else {
+        parent.insertBefore(figure, paragraph);
+        paragraph.remove();
+      }
+      figure.appendChild(img);
+      figure.appendChild(figcaption);
+      blockquote.remove();
+    }
+  }
+
+  /** 段落的最后有效节点若是唯一一张图片则返回它，否则返回 null */
+  private trailingImageOf(
+    paragraph: HTMLParagraphElement
+  ): HTMLImageElement | null {
+    const images = paragraph.querySelectorAll('img');
+    if (images.length !== 1) return null;
+    const img = images[0];
+    if (img.parentElement !== paragraph) return null;
+
+    let cursor = img.nextSibling;
+    while (cursor) {
+      if (cursor.nodeType === Node.ELEMENT_NODE) return null;
+      if (cursor.textContent?.trim()) return null;
+      cursor = cursor.nextSibling;
+    }
+    return img;
   }
 
   /**
