@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 526,
+  "total": 527,
   "records": [
+    {
+      "uid": "67a7ff6",
+      "type": "fix",
+      "date": "2026-12-18",
+      "desc": "GitHub 热力图图片改为短缓存路径，数据更新更及时",
+      "important": false,
+      "repo": "api",
+      "sha": "67a7ff635b694515131a02e55524f0a42fd9590f"
+    },
     {
       "uid": "86a86d1",
       "type": "feat",
