@@ -624,6 +624,24 @@
   box-shadow: 0 0 0 3px var(--fi-primary-outline);
 }
 
+/* ============================================================
+   6. GitHub 贡献热力图（图片版）
+   写法（主站与 Typora 通用，Typora 无需脚本）：
+     ![GitHub 贡献热力图](https://api.flowersink.com/github/contributions.svg)
+   - 只输出服务端默认配置的 GitHub 用户，不接受 username 参数
+   - 图内已含总计、月份与图例，这里只控制版心宽度并去掉普通图片的边框阴影
+   ============================================================ */
+#currentAnchor img[src*="/github/contributions.svg"] {
+  display: block;
+  width: 100%;
+  max-width: 771px;
+  height: auto;
+  margin: 1.5rem auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #currentAnchor .fi-md-card,
   #currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)),
