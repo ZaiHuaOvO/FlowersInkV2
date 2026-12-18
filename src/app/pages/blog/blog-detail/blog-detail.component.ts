@@ -55,6 +55,10 @@ import { IdeaService } from '../idea.service';
 import { ExternalLinkService } from '../../../services/external-link.service';
 import { FlIdeaPopoverComponent } from '../../../common_ui/fl_ui/fl-idea-popover/fl-idea-popover.component';
 import { FlErrorStateComponent } from '../../../common_ui/fl_ui/fl-error-state/fl-error-state.component';
+import {
+  enhanceMarkdownComponents,
+  openMarkdownImagePreview,
+} from '../../../shared/markdown-components/markdown-components';
 import type {
   Idea,
   IdeaAnchor,
@@ -83,34 +87,6 @@ import {
  * ViewportScroller.setOffset 保持一致，否则目录/锚点/深链接三种入口落点会不一致。
  */
 const ANCHOR_TOP_OFFSET = 96 + getSafeTopInset();
-
-/** 图片后引用作为图注渲染时的文字上限，超过则保留为普通引用 */
-const IMAGE_CAPTION_MAX_LENGTH = 100;
-
-/** 引用里出现这些元素就不是简短图注，保留普通引用样式 */
-const CAPTION_BLOCKED_SELECTOR = [
-  'img',
-  'video',
-  'audio',
-  'iframe',
-  'svg',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'ul',
-  'ol',
-  'pre',
-  'table',
-  'blockquote',
-  'hr',
-  'details',
-  'figure',
-  'section',
-  'div',
-].join(',');
 
 @Component({
   selector: 'flower-blog-detail',
@@ -451,7 +427,15 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
 
-    this.enhanceImageCaptions();
+    const container = this.el.nativeElement.querySelector(
+      '#currentAnchor'
+    ) as HTMLElement | null;
+    if (container) {
+      enhanceMarkdownComponents(container, {
+        openImagePreview: (images, index) =>
+          openMarkdownImagePreview(this.nzImageService, images, index),
+      });
+    }
     this.injectHeadingAnchors();
     this.wrapTables();
     this.bindExternalLinks();
@@ -528,80 +512,6 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * 把「图片 + 紧跟的引用」改写成 figure/figcaption 图注。
-   * 只在两者直接相邻、引用内容简单且文字不超过上限时转换；
-   * 必须原样移动节点（不裁剪空白文本节点），否则想法锚点的全局字符轴会错位。
-   */
-  private enhanceImageCaptions(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
-    const container = this.el.nativeElement.querySelector(
-      '#currentAnchor'
-    ) as HTMLElement | null;
-    if (!container) return;
-
-    const paragraphs = Array.from(
-      container.querySelectorAll<HTMLParagraphElement>('p')
-    );
-    for (const paragraph of paragraphs) {
-      if (!paragraph.isConnected) continue;
-      if (paragraph.closest('blockquote, figcaption, figure.md-figure')) continue;
-
-      const img = this.trailingImageOf(paragraph);
-      if (!img) continue;
-
-      const next = paragraph.nextElementSibling;
-      if (!next || next.tagName !== 'BLOCKQUOTE') continue;
-      const blockquote = next as HTMLElement;
-      if (blockquote.querySelector(CAPTION_BLOCKED_SELECTOR)) continue;
-
-      const captionText = (blockquote.textContent ?? '').replace(/\s+/g, ' ').trim();
-      if (!captionText || captionText.length > IMAGE_CAPTION_MAX_LENGTH) continue;
-
-      const parent = paragraph.parentNode;
-      if (!parent) continue;
-
-      const figure = document.createElement('figure');
-      figure.className = 'md-figure';
-      const figcaption = document.createElement('figcaption');
-      while (blockquote.firstChild) {
-        figcaption.appendChild(blockquote.firstChild);
-      }
-
-      // 图片前还有文字行时保留原段落，只把图片移进 figure
-      const hasOtherContent = Array.from(paragraph.childNodes).some(
-        (node) => node !== img
-      );
-      if (hasOtherContent) {
-        parent.insertBefore(figure, blockquote);
-      } else {
-        parent.insertBefore(figure, paragraph);
-        paragraph.remove();
-      }
-      figure.appendChild(img);
-      figure.appendChild(figcaption);
-      blockquote.remove();
-    }
-  }
-
-  /** 段落的最后有效节点若是唯一一张图片则返回它，否则返回 null */
-  private trailingImageOf(
-    paragraph: HTMLParagraphElement
-  ): HTMLImageElement | null {
-    const images = paragraph.querySelectorAll('img');
-    if (images.length !== 1) return null;
-    const img = images[0];
-    if (img.parentElement !== paragraph) return null;
-
-    let cursor = img.nextSibling;
-    while (cursor) {
-      if (cursor.nodeType === Node.ELEMENT_NODE) return null;
-      if (cursor.textContent?.trim()) return null;
-      cursor = cursor.nextSibling;
-    }
-    return img;
-  }
-
-  /**
    * 页内标题锚点跳转。
    * 页面带 <base href="/">，裸 "#id" 会被解析到站点根（点一下会跳到首页），
    * 所以这里接管点击、自己滚动，并把带路径的地址写回地址栏便于复制分享。
@@ -654,19 +564,23 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
   private bindImagePreview(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const container = this.el.nativeElement.querySelector('#currentAnchor');
+    const container = this.el.nativeElement.querySelector(
+      '#currentAnchor'
+    ) as HTMLElement | null;
     if (!container) return;
 
+    // 推荐卡片的 logo 不参与正文图片的 webp 替换与点击放大
     const imgElements: HTMLImageElement[] = Array.from(
-      container.querySelectorAll('img')
-    );
+      container.querySelectorAll<HTMLImageElement>('img')
+    ).filter((img) => !img.closest('.fi-md-card'));
     if (imgElements.length === 0) return;
 
     // 展示用 webp 变体（960px），缩放预览用 webp zoom 变体（1920px）。
     // webp 文件缺失时 onerror 回退到原压缩图，保证旧文章不破图。
-    const nzImages = imgElements.map((img) => {
+    imgElements.forEach((img) => {
       const originalSrc = img.getAttribute('src') || '';
       const { display, zoom } = deriveWebpVariants(originalSrc);
+      img.dataset['fiZoomSrc'] = zoom || originalSrc;
 
       if (display && display !== originalSrc) {
         img.dataset['fiFallback'] = originalSrc;
@@ -712,28 +626,14 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
         img.addEventListener('load', settle, { once: true });
         img.addEventListener('error', settle, { once: true });
       }
-
-      return {
-        src: zoom || originalSrc,
-        alt: img.getAttribute('alt') || '',
-      };
     });
 
     imgElements.forEach((img, index) => {
+      // 堆叠图片由画廊按钮统一接管点击（中央放大、两侧翻页）
+      if (img.closest('.fi-md-gallery--stack')) return;
       img.style.cursor = 'pointer';
       img.addEventListener('click', () => {
-        const vpScale = 1.2;
-        const maxW = window.innerWidth * vpScale;
-        const maxH = window.innerHeight * vpScale;
-        const nw = img.naturalWidth || maxW;
-        const nh = img.naturalHeight || maxH;
-        const zoom = Math.min(maxW / nw, maxH / nh, 1);
-
-        const ref = this.nzImageService.preview(nzImages, {
-          nzZoom: Math.round(zoom * 100) / 100,
-          nzRotate: 0,
-        });
-        ref.switchTo(index);
+        openMarkdownImagePreview(this.nzImageService, imgElements, index);
       });
     });
   }

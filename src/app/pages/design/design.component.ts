@@ -16,6 +16,7 @@ import { NzAffixModule } from 'ng-zorro-antd/affix';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
 import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
@@ -54,6 +55,10 @@ import { PlanetComponent } from '../../components/website/svg/planet/planet.comp
 import { RssComponent } from '../../components/website/svg/rss/rss.component';
 import { SitemapComponent } from '../../components/website/svg/sitemap/sitemap.component';
 import type { CommentItem } from '../../shared/comment/comment.model';
+import {
+  enhanceMarkdownComponents,
+  openMarkdownImagePreview,
+} from '../../shared/markdown-components/markdown-components';
 
 import {
   BubbleIn,
@@ -118,6 +123,7 @@ interface NavSection {
     NzAlertModule,
     NzFlexModule,
     NzIconModule,
+    NzImageModule,
     NzInputModule,
     NzPopconfirmModule,
     NzSkeletonModule,
@@ -373,6 +379,19 @@ export class DesignComponent implements AfterViewInit, OnDestroy {
   private readonly blog = inject(BlogService);
   private readonly message = inject(NzMessageService);
   private readonly themeService = inject(ThemeService);
+  private readonly nzImageService = inject(NzImageService);
+
+  /** markdown 就绪后套用公共组件增强：推荐卡片、堆叠图片、模糊剧透、照片说明 */
+  onMarkdownReady(): void {
+    const container = this.host.nativeElement.querySelector(
+      '#currentAnchor'
+    ) as HTMLElement | null;
+    if (!container) return;
+    enhanceMarkdownComponents(container, {
+      openImagePreview: (images, index) =>
+        openMarkdownImagePreview(this.nzImageService, images, index),
+    });
+  }
 
   /** /design 的消息提示演示：触发真实的 nz-message，样式即全站样式 */
   showMessage(type: 'success' | 'info' | 'warning' | 'error'): void {

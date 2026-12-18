@@ -15,6 +15,7 @@ import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
+import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { EditMessageComponent } from '../../components/about/edit-message/edit-message.component';
@@ -28,6 +29,10 @@ import type { MessageItem } from './message.model';
 import { WindowService } from '../../services/window.service';
 import { ExternalLinkService } from '../../services/external-link.service';
 import { ensureMarkdownRuntimeLoaded } from '../../shared/utils/markdown-runtime-loader.util';
+import {
+  enhanceMarkdownComponents,
+  openMarkdownImagePreview,
+} from '../../shared/markdown-components/markdown-components';
 import { FlErrorStateComponent } from '../../common_ui/fl_ui/fl-error-state/fl-error-state.component';
 
 interface NavItem {
@@ -66,6 +71,7 @@ const ACTIVE_LINE = 120;
   imports: [
     MarkdownModule,
     NzFlexModule,
+    NzImageModule,
     NzModalModule,
     NzSpinModule,
     DatePipe,
@@ -81,6 +87,7 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
+  private readonly nzImageService = inject(NzImageService);
 
   isMobile = signal<boolean>(false);
 
@@ -209,8 +216,15 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  /** markdown DOM 就绪：派生导航、接管站内链接、把占位符换成组件、同步一次高亮 */
+  /** markdown DOM 就绪：公共组件增强、派生导航、接管站内链接、把占位符换成组件、同步一次高亮 */
   onMarkdownReady(): void {
+    const container = this.markdownContainer();
+    if (container) {
+      enhanceMarkdownComponents(container, {
+        openImagePreview: (images, index) =>
+          openMarkdownImagePreview(this.nzImageService, images, index),
+      });
+    }
     this.buildNav();
     this.bindLinks();
     this.mountContributions();

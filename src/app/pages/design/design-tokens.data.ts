@@ -401,6 +401,56 @@ export function readToken(name: string): string {
 | Component | \`fi-*.css\` + \`fl_ui/*\` | \`fl-button\` |
 | Feature | 页面私有 CSS | \`.hero-row\` |
 
+### 公共组件
+
+#### 推荐卡片
+
+<a class="fi-md-card" href="https://github.com/ZaiHuaOvO/FlowersInkV2">
+  <span class="fi-md-card__title">FlowersInkV2</span>
+  <span class="fi-md-card__desc">花墨博客主站：未提供 logo 的 GitHub 链接，左侧自动绘制 GitHub 标记。</span>
+</a>
+
+<a class="fi-md-card" href="https://flowersink.com">
+  <img class="fi-md-card__logo" src="assets/img/web/小雏菊.png" alt="">
+  <span class="fi-md-card__title">花墨 · 自定义 logo</span>
+  <span class="fi-md-card__desc">提供 logo 地址时，左侧直接显示给出的图片；加载失败会回退到兜底标记。</span>
+</a>
+
+<a class="fi-md-card" href="https://example.com">
+  <span class="fi-md-card__title">默认兜底标记</span>
+  <span class="fi-md-card__desc">既没有 logo、也不是 GitHub 链接时，显示花墨默认的花字标记。</span>
+</a>
+
+#### 多图与堆叠图片
+
+两张图片并排占正文 95%，各占一半：
+
+<div class="fi-md-gallery">
+  <img src="assets/img/test/首页.jpg" alt="花墨首页">
+  <img src="assets/img/test/网站主站.png" alt="花墨主站设计">
+</div>
+
+三张及以上变为可翻页的堆叠画廊：点击两侧切换，点击中央放大，支持方向键与滑动。
+
+<div class="fi-md-gallery">
+  <img src="assets/img/web/再花猫猫头.png" alt="再花猫猫头">
+  <img src="assets/img/web/小雏菊.png" alt="小雏菊">
+  <img src="assets/img/web/洱海.png" alt="洱海">
+  <img src="assets/img/web/再花方长贴贴趴趴.png" alt="再花与方长贴贴">
+  <img src="assets/img/web/龙娘.jpeg" alt="龙娘">
+</div>
+
+#### 模糊剧透
+
+行内文字可以写成 <span class="fi-md-spoiler" tabindex="0">被细腻模糊处理的剧透内容</span>，悬停或键盘聚焦即显形，点击后常驻显示。
+
+长剧透也能自然换行：<span class="fi-md-spoiler" tabindex="0">这是一段比较长的剧透文字，用来确认模糊效果在自动换行时每一行都均匀柔和，不会出现半截清晰半截模糊的割裂感。</span>
+
+#### 照片说明
+
+![洱海](assets/img/web/洱海.png)
+> 照片说明：图片后紧跟的引用块会自动变成居中图注。
+
 ---
 
 最后一段：分割线以上是正文排版的全部元素。

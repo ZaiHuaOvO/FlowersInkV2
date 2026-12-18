@@ -743,10 +743,10 @@
       <section class="ds-section" id="markdown" @QuickUp>
         <h2 class="ds-section-title fi-text-title-2">正文排版</h2>
         <p class="ds-section-desc fi-text-caption">
-          博客正文的排版。下面这段是真实渲染结果，和文章页里看到的一模一样：标题、引用、列表、行内代码、代码块、表格。
+          博客正文的排版。下面这段是真实渲染结果，和文章页里看到的一模一样：标题、引用、列表、行内代码、代码块、表格，以及公共 Markdown 组件（推荐卡片、堆叠图片、模糊剧透、照片说明）。
         </p>
         <div class="ds-markdown-wrap" flCard>
-          <markdown id="currentAnchor" [data]="markdownSample"></markdown>
+          <markdown id="currentAnchor" [data]="markdownSample" (ready)="onMarkdownReady()"></markdown>
         </div>
       </section>
 

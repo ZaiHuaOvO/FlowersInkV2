@@ -810,34 +810,6 @@
   line-height: 1.75;
 }
 
-/* ===== 图注：图片 + 紧跟的引用（blog-detail 运行时改写为 figure） ===== */
-#currentAnchor.article-markdown .md-figure {
-  margin: var(--fi-space-6) 0;
-}
-
-#currentAnchor.article-markdown .md-figure img {
-  margin: 0 auto;
-}
-
-#currentAnchor.article-markdown .md-figure figcaption {
-  margin-top: var(--fi-space-2);
-  color: var(--md-figcaption);
-  font-size: var(--fi-font-size-sm);
-  line-height: 1.6;
-  text-align: center;
-}
-
-#currentAnchor.article-markdown .md-figure figcaption p {
-  margin: 0;
-  color: inherit;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-#currentAnchor.article-markdown .md-figure figcaption p + p {
-  margin-top: var(--fi-space-1);
-}
-
 /* ===== 代码：字号略增，代码内部恢复普通断行 ===== */
 #currentAnchor.article-markdown pre {
   margin: 1.1rem 0;
