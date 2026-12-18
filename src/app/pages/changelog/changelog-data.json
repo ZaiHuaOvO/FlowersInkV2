@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 521,
+  "total": 522,
   "records": [
+    {
+      "uid": "dfba1e3",
+      "type": "feat",
+      "date": "2026-12-18",
+      "desc": "正文新增推荐卡片、多图堆叠画廊与模糊剧透组件",
+      "important": true,
+      "repo": "site",
+      "sha": "dfba1e3d16734e104432fa7e2d80622968cbe169"
+    },
     {
       "uid": "db43813",
       "type": "style",
