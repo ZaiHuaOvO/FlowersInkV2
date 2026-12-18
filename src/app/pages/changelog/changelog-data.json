@@ -5,8 +5,26 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 524,
+  "total": 526,
   "records": [
+    {
+      "uid": "86a86d1",
+      "type": "feat",
+      "date": "2026-12-18",
+      "desc": "新增 GitHub 贡献热力图图片接口，Typora 与正文可直接引用",
+      "important": false,
+      "repo": "api",
+      "sha": "86a86d17f65f7d5a4902d914a43828b5543239f2"
+    },
+    {
+      "uid": "4c9117a",
+      "type": "style",
+      "date": "2026-12-18",
+      "desc": "正文中的 GitHub 热力图图片适配版心宽度并去除边框阴影",
+      "important": false,
+      "repo": "site",
+      "sha": "4c9117aa0eff84311a181dc6ccaf7517bb4d8d8a"
+    },
     {
       "uid": "c0aaea0",
       "type": "fix",
