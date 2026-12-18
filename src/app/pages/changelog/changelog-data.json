@@ -5,8 +5,26 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 518,
+  "total": 520,
   "records": [
+    {
+      "uid": "cce7293",
+      "type": "feat",
+      "date": "2026-12-18",
+      "desc": "留言发布后 2 分钟内可编辑，带倒计时与验证码",
+      "important": false,
+      "repo": "site",
+      "sha": "cce72931a0f7e8f90e630a35d8e7824eba523033"
+    },
+    {
+      "uid": "a0b079d",
+      "type": "feat",
+      "date": "2026-12-18",
+      "desc": "留言支持发布后编辑，5 分钟内可修改内容与昵称网址",
+      "important": false,
+      "repo": "api",
+      "sha": "a0b079d8613ec7fb5f154236327d24dfbefc32f4"
+    },
     {
       "uid": "da20f01",
       "type": "feat",
