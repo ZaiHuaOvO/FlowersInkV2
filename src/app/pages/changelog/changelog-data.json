@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 527,
+  "total": 528,
   "records": [
+    {
+      "uid": "59e1c29",
+      "type": "style",
+      "date": "2026-12-18",
+      "desc": "图片水印换用手写 FlowersInk 签名，并按底色明暗自动切白色或深墨色",
+      "important": false,
+      "repo": "api",
+      "sha": "59e1c29d4676f51f2645d057cb5128af72f019f4"
+    },
     {
       "uid": "67a7ff6",
       "type": "fix",
