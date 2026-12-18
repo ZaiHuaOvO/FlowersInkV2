@@ -636,6 +636,17 @@
   gap: var(--fi-space-1) var(--fi-space-3);
 }
 
+/* 与友链页一致：选中格抬到邻格之上，评价气泡才不会被另一格盖住 */
+.ds-link-demo flower-link-card {
+  position: relative;
+}
+
+.ds-link-demo flower-link-card:hover,
+.ds-link-demo flower-link-card:focus-within,
+.ds-link-demo flower-link-card.is-active {
+  z-index: 3;
+}
+
 @media (max-width: 768px) {
   .ds-link-demo {
     grid-template-columns: minmax(0, 1fr);

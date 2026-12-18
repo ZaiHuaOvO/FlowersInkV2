@@ -327,6 +327,27 @@ export class DesignComponent implements AfterViewInit, OnDestroy {
     description: '没写评价的友链，右侧什么都不显示。',
   };
 
+  /** 友链行的悬停 / 键盘聚焦高亮由父组件挂 is-active / is-dimmed 驱动，演示区照友链页接上 */
+  demoLinkHover: 'link' | 'plain' | null = null;
+  private demoLinkFocus: 'link' | 'plain' | null = null;
+
+  get activeDemoLink(): 'link' | 'plain' | null {
+    return this.demoLinkHover ?? this.demoLinkFocus;
+  }
+
+  onDemoLinkFocus(which: 'link' | 'plain', event: FocusEvent): void {
+    const target = event.target as HTMLElement | null;
+    this.demoLinkFocus = target?.matches(':focus-visible') ? which : null;
+  }
+
+  onDemoLinkFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    const host = event.currentTarget as HTMLElement | null;
+    if (!host || !next || !host.contains(next)) {
+      this.demoLinkFocus = null;
+    }
+  }
+
   readonly demoMeCard = {
     blogTotal: 74,
     lifeTotal: 210,

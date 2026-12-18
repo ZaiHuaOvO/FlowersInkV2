@@ -11,6 +11,12 @@
    Typora 主题构建时会把 #currentAnchor 替换成 #write。
    GitHub 提交热力图是实时数据组件（@github-contributions），
    由主站 Angular 组件渲染，不在本文件内。
+
+   Typora 的 HTML 净化会剥掉 class / id / data-*，所以每个组件都并列了
+   按结构 / 语义属性匹配的兜底选择器（主站没有这些容器类，互不影响）：
+   - 卡片：.md-htmlblock-container > div > a:only-child（外层 <div> 开头，含 b 或 strong）
+   - 多图：.md-htmlblock-container > div:only-child（直接放 img）
+   - 剧透：.md-html-inline span[role="button"]（写法带 role="button"）
    ============================================================ */
 
 /* ============================================================
@@ -49,17 +55,22 @@
 /* ============================================================
    2. 推荐卡片（网站 / 博客 / GitHub 项目）
    写法（HTML 块，子元素不用写 class）：
-     <a class="fi-md-card" href="https://example.com">
-       <img src="..." alt="">
-       <b>标题</b>
-       <small>介绍</small>
-     </a>
+     <div>
+       <a class="fi-md-card" href="https://example.com">
+         <img src="..." alt="">
+         <b>标题</b>
+         <small>介绍</small>
+       </a>
+     </div>
    - img 是 logo，可省略；省略时链接指向 github.com 画 GitHub 标记，
      其他链接画花墨默认标记（花）
    - <b> / <strong> 是标题，<small> 是介绍（可省略）
    - 兼容旧写法 class="fi-md-card__logo / __title / __desc"
+   - 外层 <div> 让 Typora 按 HTML 块解析（Typora 不会把 <a> 当块标签）；
+     同时 Typora 会剥掉 class，按 .md-htmlblock-container 结构匹配
    ============================================================ */
-#currentAnchor .fi-md-card {
+#currentAnchor .fi-md-card,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)) {
   display: grid;
   grid-template-columns: 46px minmax(0, 1fr);
   grid-template-rows: auto auto;
@@ -84,19 +95,22 @@
     background-color var(--fi-motion-normal) var(--fi-ease-standard);
 }
 
-#currentAnchor .fi-md-card:hover {
+#currentAnchor .fi-md-card:hover,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)):hover {
   transform: translateY(var(--fi-motion-lift-card));
   border-color: var(--fi-border-strong);
   background: var(--fi-card-bg-hover);
   box-shadow: var(--fi-shadow-hover);
 }
 
-#currentAnchor .fi-md-card:active {
+#currentAnchor .fi-md-card:active,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)):active {
   transform: translateY(0);
   box-shadow: var(--fi-shadow-soft);
 }
 
-#currentAnchor .fi-md-card:focus-visible {
+#currentAnchor .fi-md-card:focus-visible,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)):focus-visible {
   outline: 0;
   border-color: var(--fi-primary);
   box-shadow:
@@ -105,7 +119,8 @@
 }
 
 #currentAnchor .fi-md-card__logo,
-#currentAnchor .fi-md-card > img {
+#currentAnchor .fi-md-card > img,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)) > img {
   grid-column: 1;
   grid-row: 1 / span 2;
   display: block;
@@ -122,7 +137,8 @@
 }
 
 /* 默认标记：品牌渐变圆角方块 + 花 */
-#currentAnchor .fi-md-card:not(:has(img))::before {
+#currentAnchor .fi-md-card:not(:has(img))::before,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)):not(:has(img))::before {
   content: '花';
   grid-column: 1;
   grid-row: 1 / span 2;
@@ -145,7 +161,10 @@
 #currentAnchor .fi-md-card--github:not(:has(img))::before,
 #currentAnchor .fi-md-card[href^="https://github.com/"]:not(:has(img))::before,
 #currentAnchor .fi-md-card[href^="http://github.com/"]:not(:has(img))::before,
-#currentAnchor .fi-md-card[href^="https://www.github.com/"]:not(:has(img))::before {
+#currentAnchor .fi-md-card[href^="https://www.github.com/"]:not(:has(img))::before,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong))[href^="https://github.com/"]:not(:has(img))::before,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong))[href^="http://github.com/"]:not(:has(img))::before,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong))[href^="https://www.github.com/"]:not(:has(img))::before {
   content: '';
   background: var(--fi-text);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'/%3E%3C/svg%3E") center / 34px 34px no-repeat;
@@ -157,7 +176,8 @@
 
 #currentAnchor .fi-md-card__title,
 #currentAnchor .fi-md-card > b,
-#currentAnchor .fi-md-card > strong {
+#currentAnchor .fi-md-card > strong,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)) > :is(b, strong) {
   grid-column: 2;
   grid-row: 1;
   color: var(--fi-text-heading);
@@ -171,12 +191,14 @@
 }
 
 #currentAnchor .fi-md-card:hover .fi-md-card__title,
-#currentAnchor .fi-md-card:hover > :is(b, strong) {
+#currentAnchor .fi-md-card:hover > :is(b, strong),
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)):hover > :is(b, strong) {
   color: var(--fi-primary);
 }
 
 #currentAnchor .fi-md-card__desc,
-#currentAnchor .fi-md-card > small {
+#currentAnchor .fi-md-card > small,
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)) > small {
   grid-column: 2;
   grid-row: 2;
   display: -webkit-box;
@@ -190,24 +212,29 @@
 }
 
 /* 没有介绍时，logo 与标题在一行里垂直居中 */
-#currentAnchor .fi-md-card:not(:has(.fi-md-card__desc)):not(:has(small)) {
+#currentAnchor .fi-md-card:not(:has(.fi-md-card__desc)):not(:has(small)),
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)):not(:has(.fi-md-card__desc)):not(:has(small)) {
   grid-template-rows: 46px;
 }
 
 #currentAnchor .fi-md-card:not(:has(.fi-md-card__desc)):not(:has(small))::before,
-#currentAnchor .fi-md-card:not(:has(.fi-md-card__desc)):not(:has(small)) > :is(.fi-md-card__logo, img, .fi-md-card__title, b, strong) {
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)):not(:has(.fi-md-card__desc)):not(:has(small))::before,
+#currentAnchor .fi-md-card:not(:has(.fi-md-card__desc)):not(:has(small)) > :is(.fi-md-card__logo, img, .fi-md-card__title, b, strong),
+#currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)):not(:has(.fi-md-card__desc)):not(:has(small)) > :is(.fi-md-card__logo, img, .fi-md-card__title, b, strong) {
   grid-row: 1;
 }
 
 @media (max-width: 768px) {
-  #currentAnchor .fi-md-card {
+  #currentAnchor .fi-md-card,
+  #currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)) {
     column-gap: var(--fi-space-2);
     padding: var(--fi-space-3);
   }
 
   #currentAnchor .fi-md-card__title,
   #currentAnchor .fi-md-card > b,
-  #currentAnchor .fi-md-card > strong {
+  #currentAnchor .fi-md-card > strong,
+  #currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)) > :is(b, strong) {
     font-size: var(--fi-font-size-md);
   }
 }
@@ -225,13 +252,14 @@
    ≥3 张：居中堆叠（左右各露 2 张）；主站运行时升级为可翻页 +
           点击放大；Typora 里保留静态扇形预览
    ============================================================ */
-#currentAnchor .fi-md-gallery {
+#currentAnchor .fi-md-gallery,
+#currentAnchor .md-htmlblock-container > div:only-child:has(> img) {
   margin: 1.5rem 0;
 }
 
 /* 两张并排：95% 宽，各占 50%，顶部对齐 */
 #currentAnchor .fi-md-gallery--pair,
-#currentAnchor .fi-md-gallery:has(> img:nth-child(2):last-child) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -241,7 +269,7 @@
 }
 
 #currentAnchor .fi-md-gallery--pair > img,
-#currentAnchor .fi-md-gallery:has(> img:nth-child(2):last-child) > img {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -254,7 +282,7 @@
 }
 
 /* ≥3 张：静态堆叠（Typora 与主站增强前的兜底） */
-#currentAnchor .fi-md-gallery:has(> img:nth-child(3)) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) {
   position: relative;
   width: min(100%, 560px);
   aspect-ratio: 2.05 / 1;
@@ -263,7 +291,7 @@
   perspective: 900px;
 }
 
-#currentAnchor .fi-md-gallery:has(> img:nth-child(3)) > img {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -289,7 +317,7 @@
     box-shadow var(--fi-motion-slow) var(--fi-ease-standard);
 }
 
-#currentAnchor .fi-md-gallery:has(> img:nth-child(3)) > img:nth-child(1) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(1) {
   z-index: 5;
   opacity: 1;
   pointer-events: auto;
@@ -297,28 +325,28 @@
   transform: translate(-50%, -50%) scale(1);
 }
 
-#currentAnchor .fi-md-gallery:has(> img:nth-child(3)) > img:nth-child(2) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(2) {
   z-index: 4;
   opacity: 1;
   pointer-events: auto;
   transform: translate(calc(-50% + 33%), -50%) scale(0.84);
 }
 
-#currentAnchor .fi-md-gallery:has(> img:nth-child(3)) > img:nth-child(3) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(3) {
   z-index: 4;
   opacity: 1;
   pointer-events: auto;
   transform: translate(calc(-50% - 33%), -50%) scale(0.84);
 }
 
-#currentAnchor .fi-md-gallery:has(> img:nth-child(3)) > img:nth-child(4) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(4) {
   z-index: 3;
   opacity: 1;
   pointer-events: auto;
   transform: translate(calc(-50% + 56%), -50%) scale(0.71);
 }
 
-#currentAnchor .fi-md-gallery:has(> img:nth-child(3)) > img:nth-child(5) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(5) {
   z-index: 3;
   opacity: 1;
   pointer-events: auto;
@@ -452,7 +480,7 @@
     transform: translate(-50%, calc(-50% - 2px)) scale(1.01);
   }
 
-  #currentAnchor .fi-md-gallery:has(> img:nth-child(3)) > img:nth-child(1):hover {
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(1):hover {
     box-shadow: var(--fi-shadow-hover);
     transform: translate(-50%, calc(-50% - 4px)) scale(1.02);
   }
@@ -531,7 +559,7 @@
 
 @media (max-width: 768px) {
   #currentAnchor .fi-md-gallery--pair,
-  #currentAnchor .fi-md-gallery:has(> img:nth-child(2):last-child) {
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) {
     gap: var(--fi-space-2);
   }
 
@@ -548,12 +576,14 @@
 /* ============================================================
    4. 模糊剧透
    写法（行内 HTML）：
-     普通文字 <span class="fi-md-spoiler">剧透内容</span> 继续文字
+     普通文字 <span class="fi-md-spoiler" role="button">剧透内容</span> 继续文字
    悬停 / 键盘聚焦即显形；主站点击后常驻显示，运行时自动补齐
-   tabindex / role 与 Enter、空格键。Typora 无脚本，若希望点击聚焦
+   tabindex 与 Enter、空格键。Typora 无脚本，若希望点击聚焦
    后也保持显示，可额外加 tabindex="0"。
+   role="button" 同时是 Typora 剥掉 class 后的识别标记，请保留。
    ============================================================ */
-#currentAnchor .fi-md-spoiler {
+#currentAnchor .fi-md-spoiler,
+#currentAnchor .md-html-inline span[role="button"] {
   display: inline;
   padding: 0.04em 0.26em;
   border-radius: 5px;
@@ -574,7 +604,9 @@
 
 #currentAnchor .fi-md-spoiler:hover,
 #currentAnchor .fi-md-spoiler:focus,
-#currentAnchor .fi-md-spoiler.is-revealed {
+#currentAnchor .fi-md-spoiler.is-revealed,
+#currentAnchor .md-html-inline span[role="button"]:hover,
+#currentAnchor .md-html-inline span[role="button"]:focus {
   background: transparent;
   filter: blur(0);
   opacity: 1;
@@ -586,19 +618,22 @@
   cursor: text;
 }
 
-#currentAnchor .fi-md-spoiler:focus-visible {
+#currentAnchor .fi-md-spoiler:focus-visible,
+#currentAnchor .md-html-inline span[role="button"]:focus-visible {
   outline: 0;
   box-shadow: 0 0 0 3px var(--fi-primary-outline);
 }
 
 @media (prefers-reduced-motion: reduce) {
   #currentAnchor .fi-md-card,
-  #currentAnchor .fi-md-gallery:has(> img:nth-child(3)) > img,
+  #currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)),
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img,
   #currentAnchor .fi-md-gallery--stack .fi-md-gallery__card,
   #currentAnchor .fi-md-gallery--stack .fi-md-gallery__card img,
   #currentAnchor .fi-md-gallery--stack .fi-md-gallery__nav,
   #currentAnchor .fi-md-card__title,
-  #currentAnchor .fi-md-spoiler {
+  #currentAnchor .fi-md-spoiler,
+  #currentAnchor .md-html-inline span[role="button"] {
     transition: none;
   }
 }

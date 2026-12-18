@@ -868,15 +868,23 @@
           </p>
           <div class="ds-sample-card" flCard>
             <div class="ds-link-demo">
-              <flower-link-card [link]="demoLink"></flower-link-card>
-              <flower-link-card [link]="demoLinkPlain"></flower-link-card>
+              <flower-link-card [link]="demoLink"
+                [class.is-active]="activeDemoLink === 'link'"
+                [class.is-dimmed]="!!activeDemoLink && activeDemoLink !== 'link'"
+                (mouseenter)="demoLinkHover = 'link'" (mouseleave)="demoLinkHover = null"
+                (focusin)="onDemoLinkFocus('link', $event)" (focusout)="onDemoLinkFocusOut($event)"></flower-link-card>
+              <flower-link-card [link]="demoLinkPlain"
+                [class.is-active]="activeDemoLink === 'plain'"
+                [class.is-dimmed]="!!activeDemoLink && activeDemoLink !== 'plain'"
+                (mouseenter)="demoLinkHover = 'plain'" (mouseleave)="demoLinkHover = null"
+                (focusin)="onDemoLinkFocus('plain', $event)" (focusout)="onDemoLinkFocusOut($event)"></flower-link-card>
             </div>
           </div>
           <p class="ds-hint fi-text-caption">
             有评价的行，悬停后右侧才浮出星星；再悬停星星（键盘聚焦也行）才露出气泡。没有评价的行右边什么都不显示，这就是两种行的区别。
           </p>
           <p class="ds-hint fi-text-caption">
-            气泡是浮层：贴行下沿不留缝（视觉间距靠内层 padding 造），并且 <code>pointer-events: none</code>——鼠标扫过不会闪，也不会挡住下面的行。
+            气泡是浮层：贴行下沿不留缝（视觉间距靠内层 padding 造），整块能接住指针——评价里可能有链接，鼠标移过去不会消失，也不会闪。
           </p>
           <p class="ds-hint fi-text-caption">
             两个踩过的坑：<code>z-index</code> 要加在整格上，加在行内部没用——卡片宿主带着入场动画残留的 <code>transform</code>，本身就是层叠上下文，会把气泡锁在格子里被后面的格子盖住；两列网格要写 <code>minmax(0, 1fr)</code>，裸 <code>1fr</code> 会被行内 nowrap 的文字顶宽、溢出页面。
