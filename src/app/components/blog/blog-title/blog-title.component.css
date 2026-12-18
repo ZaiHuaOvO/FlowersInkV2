@@ -28,3 +28,11 @@
     width: 100%;
     margin-bottom: var(--fi-space-2);
 }
+
+.subtitle {
+    margin: 0;
+    font-size: var(--fi-font-size-sm);
+    color: var(--fi-text-caption);
+    line-height: var(--fi-line-height-normal);
+    letter-spacing: 0.02em;
+}

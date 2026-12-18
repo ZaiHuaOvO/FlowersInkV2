@@ -197,12 +197,12 @@ export class WelcomeComponent implements OnInit {
     this.loadFeatured();
   }
 
-  /** 精选文章；错误态里的「重新加载」也走这里 */
+  /** 推荐文章；错误态里的「重新加载」也走这里 */
   loadFeatured(): void {
     this.data = [];
     this.loadError = false;
     this.loading = true;
-    // 精选卡片只展示摘要，正文没必要整篇拉下来
+    // 推荐卡片只展示摘要，正文没必要整篇拉下来
     this.welcome
       .getBlogs({ star: true, contentLength: 200 })
       .subscribe({
@@ -240,7 +240,7 @@ export class WelcomeComponent implements OnInit {
     body.style.setProperty('--fi-hero-b-shift', `${Math.round(shift)}px`);
   }
 
-  /** 置顶文章（id=0）永远排在精选列表最前，其余保持原有顺序。 */
+  /** 置顶文章（id=0）永远排在推荐列表最前，其余保持原有顺序。 */
   private orderPinnedFirst(items: any[]): any[] {
     items.forEach((item) => {
       item.pinned = isPinnedBlog(item);

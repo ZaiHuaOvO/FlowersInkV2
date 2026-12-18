@@ -1,3 +1,6 @@
 <div nz-flex nzJustify="center" nzAlign="center" class="title_box" [nzVertical]="true">
   <h1 nz-typography class="title">{{title}}</h1>
+  @if (subtitle) {
+  <p class="subtitle">{{ subtitle }}</p>
+  }
 </div>

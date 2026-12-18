@@ -299,7 +299,7 @@ function renderWelcomePage(template, blogs, friendLinks, canonicalPath) {
         <p class="fi-seo-meta">${escapeHtml(blog.tag || '')}</p>
       </article>
     `).join('')
-    : '<p>精选文章整理中。</p>';
+    : '<p>推荐阅读整理中。</p>';
 
   const body = `
     <main class="fi-seo-shell">
@@ -308,7 +308,7 @@ function renderWelcomePage(template, blogs, friendLinks, canonicalPath) {
         <p>${escapeHtml(siteDescription)}</p>
       </header>
       <section class="fi-seo-section">
-        <h2>精选文章</h2>
+        <h2>推荐阅读</h2>
         ${blogListMarkup}
       </section>
       <section class="fi-seo-section">

@@ -49,7 +49,7 @@
 }
 
 /* 置顶卡片：位于年份时间轴之外、列表最顶部（id=0《关于我和花墨的一切》）。
-   沿用 flCard 白色卡片 + 精选渐变背景（不加 [精选] 前缀）；卡片本身无 hover，仅标题文字有 hover */
+   沿用 flCard 白色卡片 + 推荐渐变背景（不加 [推荐] 前缀）；卡片本身无 hover，仅标题文字有 hover */
 .archive-pin {
     display: flex;
     align-items: center;
@@ -111,7 +111,7 @@ a.fi-simple-timeline-title.is-starred:hover {
     opacity: 0.7;
 }
 
-/* 精选文章·内容行渐变高亮背景 */
+/* 推荐文章·内容行渐变高亮背景 */
 .fi-simple-timeline-item.is-starred-item .fi-simple-timeline-content {
     position: relative;
 }

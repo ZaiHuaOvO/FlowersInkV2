@@ -89,21 +89,21 @@
       </div>
     </div>
     <!-- 向下滚动提示 -->
-    <div class="hero-scroll-hint" role="button" tabindex="0" aria-label="滚动到精选内容"
+    <div class="hero-scroll-hint" role="button" tabindex="0" aria-label="滚动到推荐阅读"
       [class.hidden]="!scrollAtTop" (click)="scrollToContent()"
       (keydown.enter)="scrollToContent()" (keydown.space)="$event.preventDefault(); scrollToContent()">
-      <span class="hero-scroll-text">看看再花为你精选的文章</span>
+      <span class="hero-scroll-text">看看再花推荐的文章</span>
       <span class="hero-scroll-arrow"></span>
     </div>
   </section>
 
   <!-- 内容区：文章 + 侧边栏 -->
   <div class="content-area" id="content-start">
-    <flower-blog-title [title]="'花墨的精选文章'"></flower-blog-title>
+    <flower-blog-title [title]="'推荐阅读'" [subtitle]="'再花觉得不错的文章'"></flower-blog-title>
     <div class="content" nz-flex nzJustify="center" nzAlign="start" nzGap="middle">
-      <nz-spin [nzTip]="'精选文章正在努力赶来中'" [nzSpinning]="loading" [nzDelay]="600" @QuickUp>
+      <nz-spin [nzTip]="'推荐文章正在努力赶来中'" [nzSpinning]="loading" [nzDelay]="600" @QuickUp>
         @if (loadError) {
-        <flower-error-state (retry)="loadFeatured()" message="精选文章没有加载出来"></flower-error-state>
+        <flower-error-state (retry)="loadFeatured()" message="推荐文章没有加载出来"></flower-error-state>
         } @else {
         <div nz-flex nzGap="middle" [nzVertical]="true" class="blog-list">
           @for (item of data; track item; let i = $index) {

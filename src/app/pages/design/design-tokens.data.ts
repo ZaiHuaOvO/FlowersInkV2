@@ -50,7 +50,7 @@ export const COLOR_GROUPS: DesignTokenGroup[] = [
       { name: '--fi-brand-gradient', usage: '品牌渐变：站长徽标、头像兜底', kind: 'color' },
       { name: '--fi-admin-comment-bg', usage: '站长评论的暖色高亮', kind: 'color' },
       { name: '--fi-highlight-bg', usage: '标题高亮下划线', kind: 'color' },
-      { name: '--fi-list-highlight-bg', usage: '精选 / 置顶列表的渐变高亮', kind: 'color' },
+      { name: '--fi-list-highlight-bg', usage: '推荐 / 置顶列表的渐变高亮', kind: 'color' },
     ],
   },
   {

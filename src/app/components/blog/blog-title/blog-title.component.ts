@@ -12,6 +12,7 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
 })
 export class BlogTitleComponent implements OnInit {
   @Input() title: string = '';
+  @Input() subtitle?: string;
   constructor() {}
 
   ngOnInit() {}
