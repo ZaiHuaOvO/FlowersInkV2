@@ -406,19 +406,19 @@ export function readToken(name: string): string {
 #### 推荐卡片
 
 <a class="fi-md-card" href="https://github.com/ZaiHuaOvO/FlowersInkV2">
-  <span class="fi-md-card__title">FlowersInkV2</span>
-  <span class="fi-md-card__desc">花墨博客主站：未提供 logo 的 GitHub 链接，左侧自动绘制 GitHub 标记。</span>
+  <b>FlowersInkV2</b>
+  <small>花墨博客主站：未提供 logo 的 GitHub 链接，左侧自动绘制 GitHub 标记。</small>
 </a>
 
 <a class="fi-md-card" href="https://flowersink.com">
-  <img class="fi-md-card__logo" src="assets/img/web/小雏菊.png" alt="">
-  <span class="fi-md-card__title">花墨 · 自定义 logo</span>
-  <span class="fi-md-card__desc">提供 logo 地址时，左侧直接显示给出的图片；加载失败会回退到兜底标记。</span>
+  <img src="assets/img/web/小雏菊.png" alt="">
+  <b>花墨 · 自定义 logo</b>
+  <small>提供 logo 地址时，左侧直接显示给出的图片；加载失败会回退到兜底标记。</small>
 </a>
 
 <a class="fi-md-card" href="https://example.com">
-  <span class="fi-md-card__title">默认兜底标记</span>
-  <span class="fi-md-card__desc">既没有 logo、也不是 GitHub 链接时，显示花墨默认的花字标记。</span>
+  <b>默认兜底标记</b>
+  <small>既没有 logo、也不是 GitHub 链接时，显示花墨默认的花字标记。</small>
 </a>
 
 #### 多图与堆叠图片
@@ -442,9 +442,9 @@ export function readToken(name: string): string {
 
 #### 模糊剧透
 
-行内文字可以写成 <span class="fi-md-spoiler" tabindex="0">被细腻模糊处理的剧透内容</span>，悬停或键盘聚焦即显形，点击后常驻显示。
+行内文字可以写成 <span class="fi-md-spoiler">被细腻模糊处理的剧透内容</span>，悬停或键盘聚焦即显形，点击后常驻显示。
 
-长剧透也能自然换行：<span class="fi-md-spoiler" tabindex="0">这是一段比较长的剧透文字，用来确认模糊效果在自动换行时每一行都均匀柔和，不会出现半截清晰半截模糊的割裂感。</span>
+长剧透也能自然换行：<span class="fi-md-spoiler">这是一段比较长的剧透文字，用来确认模糊效果在自动换行时每一行都均匀柔和，不会出现半截清晰半截模糊的割裂感。</span>
 
 #### 照片说明
 
