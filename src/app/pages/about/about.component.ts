@@ -15,10 +15,16 @@ import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
+import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { EditMessageComponent } from '../../components/about/edit-message/edit-message.component';
+import {
+  EditMessageDialogComponent,
+  type MessageEditResult,
+} from '../../components/about/edit-message-dialog/edit-message-dialog.component';
 import { GithubContributionsComponent } from '../../components/about/github-contributions/github-contributions.component';
 import { AboutService } from './about.service';
+import type { MessageItem } from './message.model';
 import { WindowService } from '../../services/window.service';
 import { ExternalLinkService } from '../../services/external-link.service';
 import { ensureMarkdownRuntimeLoaded } from '../../shared/utils/markdown-runtime-loader.util';
@@ -27,14 +33,6 @@ import { FlErrorStateComponent } from '../../common_ui/fl_ui/fl-error-state/fl-e
 interface NavItem {
   id: string;
   label: string;
-}
-
-interface MessageItem {
-  id: number;
-  content: string;
-  url: string;
-  name: string;
-  createDate: string;
 }
 
 /** 纸张色调，色值落在 fi-tokens.css 的 --fi-note-paper-* */
@@ -68,6 +66,7 @@ const ACTIVE_LINE = 120;
   imports: [
     MarkdownModule,
     NzFlexModule,
+    NzModalModule,
     NzSpinModule,
     DatePipe,
     EditMessageComponent,
@@ -105,17 +104,49 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
   loadingMessages = true;
   messagesRevealed = false;
 
+  /** 刚提交、还在审核中的留言：本地乐观展示，带 2 分钟编辑窗口 */
+  pendingMessage = signal<MessageItem | null>(null);
+  private readonly editWindowMs = 2 * 60 * 1000;
+  now = signal(Date.now());
+  private editTimer?: ReturnType<typeof setInterval>;
+
   /** 便签墙的实际可用宽度，决定列数 */
   private wallWidth = signal(0);
-  messageColumns = computed<WallNote[][]>(() =>
-    this.buildWall(this.messages(), this.wallWidth()),
-  );
+  messageColumns = computed<WallNote[][]>(() => {
+    const width = this.wallWidth();
+    const pending = this.pendingMessage();
+    const items = this.messages();
+    if (!items.length && !pending) {
+      return [];
+    }
+
+    const count = this.wallColumnCount(width);
+    const scale = count === 1 ? 0.35 : 1;
+    const columns = this.buildWall(items, width);
+    if (!pending) {
+      return columns;
+    }
+
+    const pendingNote: WallNote = {
+      item: pending,
+      look: this.buildLook(pending, 0, scale),
+    };
+    if (!columns.length) {
+      return Array.from({ length: count }, (_, index) =>
+        index === 0 ? [pendingNote] : [],
+      );
+    }
+    return columns.map((column, index) =>
+      index === 0 ? [pendingNote, ...column] : column,
+    );
+  });
 
   constructor(
     private window: WindowService,
     private about: AboutService,
     private zone: NgZone,
     private externalLink: ExternalLinkService,
+    private modal: NzModalService,
   ) {
     this.window.bindIsMobile(this.destroyRef, (mobile) => {
       this.isMobile.set(mobile);
@@ -132,6 +163,7 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.wallObserver?.disconnect();
     this.detachScrollSpy();
+    this.stopEditTimer();
   }
 
   /* ---------- about content ---------- */
@@ -403,6 +435,72 @@ export class AboutComponent implements AfterViewInit, OnDestroy {
   }
 
   /* ---------- messages ---------- */
+
+  /** 留言提交成功：挂到留言墙顶部做本地待审核展示，并启动编辑倒计时 */
+  onMessageCreated(message: MessageItem): void {
+    this.pendingMessage.set({ ...message, submittedAt: Date.now() });
+    this.startEditTimer();
+  }
+
+  /** 编辑窗口剩余秒数（倒计时）；只对刚提交的留言、且窗口内非 0 */
+  editSecondsLeft(item: MessageItem): number {
+    if (!item.submittedAt) {
+      return 0;
+    }
+    const msLeft = this.editWindowMs - (this.now() - item.submittedAt);
+    return msLeft > 0 ? Math.ceil(msLeft / 1000) : 0;
+  }
+
+  openMessageEdit(item: MessageItem): void {
+    if (!item.submittedAt) {
+      return;
+    }
+    const modalRef = this.modal.create({
+      nzTitle: '编辑留言',
+      nzWidth: 560,
+      nzMaskClosable: false,
+      nzFooter: null,
+      nzContent: EditMessageDialogComponent,
+      nzData: { message: item },
+    });
+    modalRef.afterClose.subscribe((result: MessageEditResult | null) => {
+      if (!result) {
+        return;
+      }
+      const pending = this.pendingMessage();
+      if (!pending || pending.id !== item.id) {
+        return;
+      }
+      this.pendingMessage.set({
+        ...pending,
+        content: result.content,
+        name: result.name,
+        url: result.url,
+      });
+    });
+  }
+
+  private startEditTimer(): void {
+    if (this.editTimer !== undefined) {
+      return;
+    }
+    this.now.set(Date.now());
+    this.editTimer = setInterval(() => {
+      const now = Date.now();
+      this.now.set(now);
+      const pending = this.pendingMessage();
+      if (pending?.submittedAt && now - pending.submittedAt >= this.editWindowMs) {
+        this.stopEditTimer();
+      }
+    }, 1000);
+  }
+
+  private stopEditTimer(): void {
+    if (this.editTimer !== undefined) {
+      clearInterval(this.editTimer);
+      this.editTimer = undefined;
+    }
+  }
 
   loadMessages(): void {
     this.loadingMessages = true;

@@ -29,4 +29,12 @@ export class AboutService {
       })
     );
   }
+
+  editMessage(id: number, data?: any): Observable<object> {
+    return this.http.patch<object>(`${API.MESSAGE}/${id}/edit`, data).pipe(
+      tap(() => {
+        this.http.invalidateGetCache([API.MESSAGE]);
+      })
+    );
+  }
 }

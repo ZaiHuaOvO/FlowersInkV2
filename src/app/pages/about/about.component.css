@@ -280,6 +280,49 @@
 }
 
 /* ---- Content ---- */
+.fi-wall-note__status {
+  margin-bottom: var(--fi-space-2);
+  line-height: 1;
+}
+
+.fi-wall-note__pending-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--fi-space-2);
+  border: 1px solid var(--fi-badge-pending-border);
+  border-radius: var(--fi-radius-pill);
+  background: var(--fi-badge-pending-bg);
+  color: var(--fi-badge-pending-text);
+  font-size: var(--fi-font-size-2xs);
+  font-weight: var(--fi-font-weight-semibold);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.fi-wall-note__edit-btn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fi-primary-active);
+  font-size: var(--fi-font-size-xs);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+/* 扩大触控热区，视觉保持小字链接不变 */
+.fi-wall-note__edit-btn::before {
+  content: '';
+  position: absolute;
+  inset: -16px -8px;
+}
+
+.fi-wall-note__edit-btn:hover {
+  color: var(--fi-primary-hover);
+  text-decoration: underline;
+}
+
 .fi-wall-note__content {
   margin: 0;
   color: var(--fi-text);

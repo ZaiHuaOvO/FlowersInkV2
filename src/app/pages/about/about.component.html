@@ -37,7 +37,7 @@
     <section class="about-messages">
       <nz-spin class="message-spin" [nzTip]="'留言正在赶来中'" [nzSpinning]="loadingMessages" [nzDelay]="600">
         <div nz-flex [nzVertical]="true">
-          <flower-edit-message class="message-editor"></flower-edit-message>
+          <flower-edit-message class="message-editor" (created)="onMessageCreated($event)"></flower-edit-message>
           <div class="fi-comment-wall" #wall [class.fi-reveal-in]="messagesRevealed">
             @for (column of messageColumns(); track $index) {
             <div class="fi-wall-col">
@@ -46,6 +46,15 @@
                 [style.--fi-note-tilt]="note.look.tilt" [style.--fi-note-offset]="note.look.offset"
                 [style.--fi-note-pin-x]="note.look.pinX" [style.--fi-note-tape-angle]="note.look.tapeAngle"
                 [style.--fi-note-delay]="note.look.delay">
+                @if (note.item.submittedAt) {
+                <div class="fi-wall-note__status" nz-flex nzAlign="center" nzGap="small">
+                  <span class="fi-wall-note__pending-badge">待审核</span>
+                  @if (editSecondsLeft(note.item); as seconds) {
+                  <button type="button" class="fi-wall-note__edit-btn"
+                    (click)="openMessageEdit(note.item)">编辑({{ seconds }}秒)</button>
+                  }
+                </div>
+                }
                 <p class="fi-wall-note__content">{{ note.item.content }}</p>
                 <footer class="fi-wall-note__footer">
                   <span class="fi-wall-note__name">

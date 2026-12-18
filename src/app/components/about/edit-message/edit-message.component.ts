@@ -1,4 +1,11 @@
-import { Component, DestroyRef, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  EventEmitter,
+  Output,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
 import { NzFormModule } from 'ng-zorro-antd/form';
@@ -15,6 +22,7 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
 import { FlButtonComponent } from '../../../common_ui/fl_ui/fl-button/fl-button.component';
 import { FlInputDirective } from '../../../common_ui/fl_ui/fl-input/fl-input.directive';
 import { AboutService } from '../../../pages/about/about.service';
+import type { MessageItem } from '../../../pages/about/message.model';
 import { extractHttpErrorMessage } from '../../../shared/utils/http-error-message.util';
 import { normalizeWebsiteUrl } from '../../../shared/utils/website-url.util';
 import { findForeignImageUrl } from '../../../shared/comment/content-image-policy.util';
@@ -60,6 +68,9 @@ export class EditMessageComponent {
   showToolbar = false;
   commentText = '';
   isMobile = false;
+
+  /** 留言提交成功：把真实 id 交给留言墙做本地待审核展示与倒计时编辑 */
+  @Output() created = new EventEmitter<MessageItem>();
 
   @ViewChild('contanctMsg', { static: true })
   contanctMsg!: TemplateRef<any>;
@@ -141,6 +152,15 @@ export class EditMessageComponent {
       .subscribe({
         next: (res: any) => {
           if (res) {
+            const saved = res['data'];
+            this.created.emit({
+              id: saved?.id ?? Date.now(),
+              content: this.form.content,
+              name: this.form.name || '匿名',
+              url: this.form.url || '',
+              createDate: saved?.createDate ?? new Date().toISOString(),
+              submittedAt: Date.now(),
+            });
             this.form = {
               name: null,
               avatar: '',
