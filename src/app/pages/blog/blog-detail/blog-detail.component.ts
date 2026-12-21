@@ -668,8 +668,8 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * RSS / 外链直入时历史栈里没有上一页，go(-1) 会是空操作。
-   * 相关文章走 routerLink，是 SPA 导航，靠 navigationId 自增识别；
-   * 卡片链接走整页加载，Router 的 navigationId 会重置为 1，只能靠同源 referrer 认出来。
+   * 站内文章链接都走 routerLink，是 SPA 导航，靠 navigationId 自增识别；
+   * 外链 / 新标签页直入没有 SPA 历史，再靠同源 referrer 兜底。
    */
   private hasPreviousPage(): boolean {
     if ((window.history.state?.navigationId ?? 0) > 1) {

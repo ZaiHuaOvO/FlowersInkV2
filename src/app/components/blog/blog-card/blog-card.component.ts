@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
 import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
@@ -11,6 +12,7 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
   styleUrls: ['./blog-card.component.css'],
   standalone: true,
   imports: [
+    RouterLink,
     NzFlexModule,
     NzDividerModule,
     NzTypographyModule,
