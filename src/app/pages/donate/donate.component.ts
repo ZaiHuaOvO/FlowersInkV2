@@ -9,6 +9,7 @@ import {
 import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
 import { QuickUp } from '../../common_ui/animations/animation';
 import { WindowService } from '../../services/window.service';
+import { previewImages } from '../../shared/utils/image-preview.util';
 
 const AVATAR_SRC = 'https://api.flowersink.com/img/粉毛猫猫头.jpeg';
 const QR_ALIPAY_SRC =
@@ -136,6 +137,6 @@ export class DonateComponent implements AfterViewInit, OnDestroy {
   }
 
   previewImage(src: string, alt: string): void {
-    this.imageService.preview([{ src, alt }]);
+    previewImages(this.imageService, [{ src, alt }]);
   }
 }

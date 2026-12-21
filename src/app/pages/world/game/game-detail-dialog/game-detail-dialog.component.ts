@@ -12,6 +12,7 @@ import { FlImgFadeDirective } from '../../../../common_ui/fl_ui/fl-img-fade/fl-i
 import { GameRecommendBadgeComponent } from '../../../../components/world/game-recommend-badge/game-recommend-badge.component';
 import { ExternalLinkService } from '../../../../services/external-link.service';
 import { deriveWebpVariants } from '../../../../shared/utils/image-url.util';
+import { previewImages } from '../../../../shared/utils/image-preview.util';
 import {
   formatGameDate,
   formatHours,
@@ -199,7 +200,7 @@ export class GameDetailDialogComponent implements AfterViewInit {
       return;
     }
 
-    const ref = this.imageService.preview(images, {
+    const ref = previewImages(this.imageService, images, {
       nzZoom: 0.8,
       nzRotate: 0,
       nzKeyboard: true,

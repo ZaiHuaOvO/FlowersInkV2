@@ -1,4 +1,5 @@
 import type { NzImageService } from 'ng-zorro-antd/image';
+import { previewImages } from '../utils/image-preview.util';
 
 /** 图片后引用作为图注渲染时的文字上限，超过则保留为普通引用 */
 const IMAGE_CAPTION_MAX_LENGTH = 100;
@@ -78,7 +79,7 @@ export function openMarkdownImagePreview(
   const nh = target.naturalHeight || maxH;
   const zoom = Math.min(maxW / nw, maxH / nh, 1);
 
-  const ref = service.preview(items, {
+  const ref = previewImages(service, items, {
     nzZoom: Math.round(zoom * 100) / 100,
     nzRotate: 0,
   });
