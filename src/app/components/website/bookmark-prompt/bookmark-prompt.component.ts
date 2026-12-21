@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { trigger, transition, style, animate } from '@angular/animations';
+import { RssComponent } from '../svg/rss/rss.component';
 
 /** 浏览多久后弹出「加入书签」轻提示（毫秒） */
 const PROMPT_DELAY_MS = 60 * 1000;
@@ -9,6 +10,7 @@ const DISMISSED_KEY = 'fi_bookmark_prompt_dismissed';
 @Component({
   selector: 'flower-bookmark-prompt',
   standalone: true,
+  imports: [RssComponent],
   templateUrl: './bookmark-prompt.component.html',
   styleUrl: './bookmark-prompt.component.css',
   animations: [
@@ -67,6 +69,13 @@ export class BookmarkPromptComponent implements OnInit {
     this.rememberDismissed();
     this.steps = this.detectSteps();
     this.showSteps = true;
+  }
+
+  onRssClick(): void {
+    // 点了 RSS 说明已经找到关注方式，不再重复提醒
+    this.dismissed = true;
+    this.rememberDismissed();
+    this.hide();
   }
 
   onDismissForever(): void {

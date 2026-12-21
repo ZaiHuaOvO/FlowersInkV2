@@ -6,6 +6,11 @@
   <p class="bookmark-prompt__text">喜欢花墨吗？你可以将它加入书签</p>
   <div class="bookmark-prompt__row">
     <button type="button" class="bookmark-prompt__primary" (click)="onBookmarkClick()">加入书签</button>
+    <a class="bookmark-prompt__ghost bookmark-prompt__rss" href="/rss.xml" target="_blank" rel="noopener noreferrer"
+      (click)="onRssClick()">
+      <flower-rss variant="bare"></flower-rss>
+      <span>订阅 RSS</span>
+    </a>
     <button type="button" class="bookmark-prompt__ghost" (click)="onDismissForever()">不再提醒</button>
   </div>
   } @else {

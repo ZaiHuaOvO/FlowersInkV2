@@ -52,6 +52,7 @@
 
 .bookmark-prompt__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--fi-space-2);
   justify-content: center;
@@ -77,7 +78,6 @@
 
 .bookmark-prompt__ghost {
   min-height: 40px;
-  min-width: 96px;
   padding: 0 var(--fi-space-3);
   border: none;
   background: transparent;
@@ -89,4 +89,41 @@
 
 .bookmark-prompt__ghost:hover {
   color: var(--fi-primary);
+}
+
+/* 订阅 RSS：沿用首页订阅按钮的 ghost 形态 —— 透明底、主色文字 + RSS 图标 */
+.bookmark-prompt__rss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fi-space-1);
+  border-radius: var(--fi-radius-sm);
+  color: var(--fi-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--fi-motion-fast) var(--fi-ease-standard),
+    background-color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.bookmark-prompt__rss:hover {
+  color: var(--fi-primary-hover);
+  background: color-mix(in srgb, var(--fi-primary) 8%, transparent);
+}
+
+.bookmark-prompt__rss flower-rss {
+  display: inline-flex;
+  line-height: 0;
+}
+
+@media (max-width: 480px) {
+  .bookmark-prompt {
+    padding: var(--fi-space-3);
+  }
+}
+
+@media (max-width: 768px) {
+  .bookmark-prompt__primary,
+  .bookmark-prompt__ghost {
+    min-height: 44px;
+  }
 }
