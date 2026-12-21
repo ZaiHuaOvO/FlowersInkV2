@@ -5,8 +5,26 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 529,
+  "total": 531,
   "records": [
+    {
+      "uid": "58ff126",
+      "type": "fix",
+      "date": "2026-12-21",
+      "desc": "修复 Safari 下点击图片预览大图要滑动屏幕才显示的问题",
+      "important": false,
+      "repo": "site",
+      "sha": "58ff126076da3f8a6111147df0114f76c81c012b"
+    },
+    {
+      "uid": "3a2aae9",
+      "type": "fix",
+      "date": "2026-12-21",
+      "desc": "首页与写作列表点击文章改为无刷新跳转，浏览更顺畅",
+      "important": false,
+      "repo": "site",
+      "sha": "3a2aae9fd11fbc076bd40bb6b78b34346b3866fb"
+    },
     {
       "uid": "e8e309a",
       "type": "style",
