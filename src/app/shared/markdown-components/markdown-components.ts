@@ -36,9 +36,9 @@ export interface MarkdownComponentOptions {
 
 /**
  * 公共同步组件增强：
- * - 照片说明：图片 + 紧跟引用 → figure/figcaption
+ * - 照片说明：图片 / 图集 + 紧跟引用 → figure/figcaption
  * - 推荐卡片：logo 懒加载、加载失败移除自定义 logo 露出兜底
- * - 堆叠图片：≥3 张升级为可翻页堆叠，2 张交给 CSS 并排
+ * - 堆叠图片：≥3 张升级为可翻页堆叠，2 张交给 CSS 照片墙
  * - 模糊剧透：补齐键盘语义，点击/Enter/空格后常驻显示
  *
  * 样式见 common_ui/css/markdown-components.css；
@@ -87,7 +87,7 @@ export function openMarkdownImagePreview(
 }
 
 /**
- * 把「图片 + 紧跟的引用」改写成 figure/figcaption 图注。
+ * 把「单图 / 图集 + 紧跟的引用」改写成 figure/figcaption 图注。
  * 只在两者直接相邻、引用内容简单且文字不超过上限时转换；
  * 必须原样移动节点（不裁剪空白文本节点），否则想法锚点的全局字符轴会错位。
  */
@@ -102,23 +102,13 @@ function enhanceImageCaptions(container: HTMLElement): void {
     const img = trailingImageOf(paragraph);
     if (!img) continue;
 
-    const next = paragraph.nextElementSibling;
-    if (!next || next.tagName !== 'BLOCKQUOTE') continue;
-    const blockquote = next as HTMLElement;
-    if (blockquote.querySelector(CAPTION_BLOCKED_SELECTOR)) continue;
-
-    const captionText = (blockquote.textContent ?? '').replace(/\s+/g, ' ').trim();
-    if (!captionText || captionText.length > IMAGE_CAPTION_MAX_LENGTH) continue;
+    const blockquote = captionBlockquoteAfter(paragraph);
+    if (!blockquote) continue;
 
     const parent = paragraph.parentNode;
     if (!parent) continue;
 
-    const figure = document.createElement('figure');
-    figure.className = 'md-figure';
-    const figcaption = document.createElement('figcaption');
-    while (blockquote.firstChild) {
-      figcaption.appendChild(blockquote.firstChild);
-    }
+    const { figure, figcaption } = buildCaptionFigure('md-figure', blockquote);
 
     // 图片前还有文字行时保留原段落，只把图片移进 figure
     const hasOtherContent = Array.from(paragraph.childNodes).some(
@@ -130,10 +120,64 @@ function enhanceImageCaptions(container: HTMLElement): void {
       parent.insertBefore(figure, paragraph);
       paragraph.remove();
     }
-    figure.appendChild(img);
-    figure.appendChild(figcaption);
+    figure.insertBefore(img, figcaption);
     blockquote.remove();
   }
+
+  const galleries = Array.from(
+    container.querySelectorAll<HTMLElement>('.fi-md-gallery')
+  );
+  for (const gallery of galleries) {
+    if (!gallery.isConnected) continue;
+    if (gallery.closest('blockquote, figcaption, figure.md-figure')) continue;
+    if (directImagesOf(gallery).length < 2) continue;
+
+    const blockquote = captionBlockquoteAfter(gallery);
+    if (!blockquote) continue;
+
+    const parent = gallery.parentNode;
+    if (!parent) continue;
+
+    const { figure, figcaption } = buildCaptionFigure(
+      'md-figure md-figure--gallery',
+      blockquote
+    );
+    parent.insertBefore(figure, gallery);
+    figure.insertBefore(gallery, figcaption);
+    blockquote.remove();
+  }
+}
+
+/** 紧跟在元素后的引用块若是简短纯文字图注则返回它，否则返回 null */
+function captionBlockquoteAfter(element: Element): HTMLElement | null {
+  const next = element.nextElementSibling;
+  if (!next || next.tagName !== 'BLOCKQUOTE') return null;
+  const blockquote = next as HTMLElement;
+  if (blockquote.querySelector(CAPTION_BLOCKED_SELECTOR)) return null;
+
+  const captionText = (blockquote.textContent ?? '').replace(/\s+/g, ' ').trim();
+  if (!captionText || captionText.length > IMAGE_CAPTION_MAX_LENGTH) return null;
+  return blockquote;
+}
+
+function buildCaptionFigure(
+  className: string,
+  blockquote: HTMLElement
+): { figure: HTMLElement; figcaption: HTMLElement } {
+  const figure = document.createElement('figure');
+  figure.className = className;
+  const figcaption = document.createElement('figcaption');
+  while (blockquote.firstChild) {
+    figcaption.appendChild(blockquote.firstChild);
+  }
+  figure.appendChild(figcaption);
+  return { figure, figcaption };
+}
+
+function directImagesOf(element: HTMLElement): HTMLImageElement[] {
+  return Array.from(element.children).filter(
+    (child): child is HTMLImageElement => child.tagName === 'IMG'
+  );
 }
 
 /** 段落的最后有效节点若是唯一一张图片则返回它，否则返回 null */
@@ -197,9 +241,7 @@ function enhanceGalleries(
   for (const gallery of galleries) {
     if (gallery.classList.contains('fi-md-gallery--stack')) continue;
 
-    const imgs = Array.from(gallery.children).filter(
-      (child): child is HTMLImageElement => child.tagName === 'IMG'
-    );
+    const imgs = directImagesOf(gallery);
     if (imgs.length < 3) continue;
 
     setupStackGallery(gallery, imgs, options);
