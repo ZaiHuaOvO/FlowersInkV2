@@ -14,9 +14,9 @@ export const SITE_NAME = '花墨';
 export const SITE_LANGUAGE = 'zh-CN';
 export const SITE_IMAGE = 'https://api.flowersink.com/img/logo.png';
 
-/** 站点描述：给 meta / 结构化数据等 SEO 场景用，偏长、带关键词 */
+/** 站点描述：给 meta / 结构化数据等 SEO 场景用的品牌式短句 */
 export const SITE_DESCRIPTION =
-  '花墨是再花（前端工程师）的个人博客，记录生活随笔、书影音测评、美食旅行见闻与技术开发实践。';
+  '花墨，是再花挥洒笔墨的地方。不想贩卖焦虑，只想记录幸福，并写下一封又一封寄给世界的长信。';
 
 /** RSS 频道描述：订阅列表里显示的简介，刻意比站点描述短、更像一句话 */
 export const RSS_DESCRIPTION = '再花的个人博客：生活随笔、书影音与折腾记录。';
