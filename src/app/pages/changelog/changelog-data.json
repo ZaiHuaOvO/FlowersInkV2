@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 535,
+  "total": 536,
   "records": [
+    {
+      "uid": "b6af14f",
+      "type": "feat",
+      "date": "2026-12-24",
+      "desc": "照片墙最多支持三张照片，四张及以上才使用堆叠画廊",
+      "important": false,
+      "repo": "site",
+      "sha": "b6af14fa0ef4c2f25610f49b9802cc16a8a14d2c"
+    },
     {
       "uid": "55fc397",
       "type": "feat",
