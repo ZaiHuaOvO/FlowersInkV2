@@ -38,7 +38,7 @@ export interface MarkdownComponentOptions {
  * 公共同步组件增强：
  * - 照片说明：图片 / 图集 + 紧跟引用 → figure/figcaption
  * - 推荐卡片：logo 懒加载、加载失败移除自定义 logo 露出兜底
- * - 堆叠图片：≥3 张升级为可翻页堆叠，2 张交给 CSS 照片墙
+ * - 堆叠图片：≥4 张升级为可翻页堆叠，2–3 张交给 CSS 照片墙
  * - 模糊剧透：补齐键盘语义，点击/Enter/空格后常驻显示
  *
  * 样式见 common_ui/css/markdown-components.css；
@@ -242,7 +242,7 @@ function enhanceGalleries(
     if (gallery.classList.contains('fi-md-gallery--stack')) continue;
 
     const imgs = directImagesOf(gallery);
-    if (imgs.length < 3) continue;
+    if (imgs.length < 4) continue;
 
     setupStackGallery(gallery, imgs, options);
   }

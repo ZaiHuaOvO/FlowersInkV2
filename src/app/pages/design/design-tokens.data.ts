@@ -429,7 +429,7 @@ export function readToken(name: string): string {
 
 #### 多图与堆叠图片
 
-两张图片显示为居中的拍立得照片墙：各自轻微倾斜并保留原比例，不同高度也会垂直居中；下方紧跟引用块会变成底部小字图注。
+两张或三张图片显示为居中的拍立得照片墙：各自轻微倾斜并保留原比例，不同高度也会垂直居中；下方紧跟引用块会变成底部小字图注。
 
 <div class="fi-md-gallery">
   <img src="assets/img/test/首页.jpg" alt="花墨首页">
@@ -438,7 +438,17 @@ export function readToken(name: string): string {
 
 > 照片墙图注：两张照片居中微倾，不同高度也能平衡展示。
 
-三张及以上变为可翻页的堆叠画廊：点击两侧切换，点击中央放大，支持方向键与滑动；下方同样可以紧跟引用块作为图注。
+三张照片同样是照片墙：单张略收窄，三张并排更轻盈；窄屏自动排成两张一行。
+
+<div class="fi-md-gallery">
+  <img src="assets/img/test/首页.jpg" alt="花墨首页">
+  <img src="assets/img/web/再花猫猫头.png" alt="再花猫猫头">
+  <img src="assets/img/test/网站主站.png" alt="花墨主站设计">
+</div>
+
+> 三图照片墙：单张略收窄，不同比例也能协调展示。
+
+四张及以上变为可翻页的堆叠画廊：点击两侧切换，点击中央放大，支持方向键与滑动；下方同样可以紧跟引用块作为图注。
 
 <div class="fi-md-gallery">
   <img src="assets/img/web/再花猫猫头.png" alt="再花猫猫头">

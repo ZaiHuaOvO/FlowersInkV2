@@ -255,8 +255,9 @@
        <img src="..." alt="说明 3">
      </div>
    1 张：普通正文图片，无额外样式
-   2 张：居中的拍立得照片墙，轻微倾斜、按原比例展示，不同高度垂直居中
-   ≥3 张：居中堆叠（左右各露 2 张）；主站运行时升级为可翻页 +
+   2–3 张：居中的拍立得照片墙，轻微倾斜、按原比例展示，不同高度垂直居中；
+          三张时单张略收窄，窄屏改为两张一行
+   ≥4 张：居中堆叠（左右各露 2 张）；主站运行时升级为可翻页 +
           点击放大；Typora 里保留静态扇形预览
    图集下方紧跟引用块时由运行时包进 figure.md-figure--gallery，
    复用第 1 节图注样式。
@@ -266,9 +267,10 @@
   margin: var(--fi-gallery-margin-y, 1.5rem) 0;
 }
 
-/* 两张照片：居中的拍立得照片墙，保留原比例并按原高度垂直居中 */
-#currentAnchor .fi-md-gallery--pair,
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) {
+/* 两张或三张照片：居中的拍立得照片墙，保留原比例并按原高度垂直居中 */
+#currentAnchor .fi-md-gallery--wall,
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child),
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -278,12 +280,13 @@
   margin: var(--fi-gallery-margin-y, var(--fi-space-6)) auto;
 }
 
-#currentAnchor .fi-md-gallery--pair > img,
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img {
+#currentAnchor .fi-md-gallery--wall > img,
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img,
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) > img {
   position: relative;
   display: block;
   box-sizing: border-box;
-  flex: 0 1 calc((100% - var(--fi-space-4)) / 2);
+  flex: 1 1 0;
   width: auto;
   min-width: 0;
   max-width: 260px;
@@ -300,27 +303,41 @@
     box-shadow var(--fi-motion-slow) var(--fi-ease-standard);
 }
 
-#currentAnchor .fi-md-gallery--pair > img:nth-child(1),
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img:nth-child(1) {
+/* 三张时单张略收窄，三张并排仍留出呼吸感 */
+#currentAnchor .fi-md-gallery--wall:has(> img:nth-child(3):last-child) > img,
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) > img {
+  max-width: 230px;
+}
+
+#currentAnchor .fi-md-gallery--wall > img:nth-child(1),
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img:nth-child(1),
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) > img:nth-child(1) {
   transform: rotate(-1.5deg);
 }
 
-#currentAnchor .fi-md-gallery--pair > img:nth-child(2),
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img:nth-child(2) {
-  transform: rotate(1.1deg);
+#currentAnchor .fi-md-gallery--wall > img:nth-child(2),
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img:nth-child(2),
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) > img:nth-child(2) {
+  transform: rotate(0.9deg);
+}
+
+#currentAnchor .fi-md-gallery--wall > img:nth-child(3),
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) > img:nth-child(3) {
+  transform: rotate(1.6deg);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  #currentAnchor .fi-md-gallery--pair > img:hover,
-  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img:hover {
+  #currentAnchor .fi-md-gallery--wall > img:hover,
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img:hover,
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) > img:hover {
     z-index: 2;
     box-shadow: var(--fi-shadow-hover);
     transform: rotate(0deg) translateY(-4px) scale(1.05);
   }
 }
 
-/* ≥3 张：静态堆叠（Typora 与主站增强前的兜底） */
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) {
+/* ≥4 张：静态堆叠（Typora 与主站增强前的兜底） */
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) {
   position: relative;
   width: min(100%, 560px);
   aspect-ratio: 2.05 / 1;
@@ -329,7 +346,7 @@
   perspective: 900px;
 }
 
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) > img {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -355,7 +372,7 @@
     box-shadow var(--fi-motion-slow) var(--fi-ease-standard);
 }
 
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(1) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) > img:nth-child(1) {
   z-index: 5;
   opacity: 1;
   pointer-events: auto;
@@ -363,28 +380,28 @@
   transform: translate(-50%, -50%) scale(1);
 }
 
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(2) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) > img:nth-child(2) {
   z-index: 4;
   opacity: 1;
   pointer-events: auto;
   transform: translate(calc(-50% + 33%), -50%) scale(0.84);
 }
 
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(3) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) > img:nth-child(3) {
   z-index: 4;
   opacity: 1;
   pointer-events: auto;
   transform: translate(calc(-50% - 33%), -50%) scale(0.84);
 }
 
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(4) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) > img:nth-child(4) {
   z-index: 3;
   opacity: 1;
   pointer-events: auto;
   transform: translate(calc(-50% + 56%), -50%) scale(0.71);
 }
 
-#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(5) {
+#currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) > img:nth-child(5) {
   z-index: 3;
   opacity: 1;
   pointer-events: auto;
@@ -518,7 +535,7 @@
     transform: translate(-50%, calc(-50% - 2px)) scale(1.01);
   }
 
-  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img:nth-child(1):hover {
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) > img:nth-child(1):hover {
     box-shadow: var(--fi-shadow-hover);
     transform: translate(-50%, calc(-50% - 4px)) scale(1.02);
   }
@@ -596,14 +613,17 @@
 }
 
 @media (max-width: 768px) {
-  #currentAnchor .fi-md-gallery--pair,
-  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) {
+  #currentAnchor .fi-md-gallery--wall,
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child),
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) {
     gap: var(--fi-space-4) var(--fi-space-3);
   }
 
-  #currentAnchor .fi-md-gallery--pair > img,
-  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img {
-    flex-basis: calc((100% - var(--fi-space-3)) / 2);
+  /* 三张在窄屏排成两张一行，单张居中 */
+  #currentAnchor .fi-md-gallery--wall:has(> img:nth-child(3):last-child) > img,
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) > img {
+    flex: 0 1 calc((100% - var(--fi-space-3)) / 2);
+    max-width: 260px;
   }
 
   #currentAnchor .fi-md-gallery--stack .fi-md-gallery__nav {
@@ -617,14 +637,16 @@
 }
 
 @media (max-width: 480px) {
-  #currentAnchor .fi-md-gallery--pair,
-  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) {
-    gap: var(--fi-space-4);
+  #currentAnchor .fi-md-gallery--wall,
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child),
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) {
+    gap: var(--fi-space-4) var(--fi-space-3);
   }
 
-  #currentAnchor .fi-md-gallery--pair > img,
+  /* 两张在手机上改为单列居中；三张沿用上面的两张一行 */
+  #currentAnchor .fi-md-gallery--wall:has(> img:nth-child(2):last-child) > img,
   #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img {
-    flex-basis: 100%;
+    flex: 1 1 100%;
     max-width: min(100%, 320px);
   }
 }
@@ -701,9 +723,10 @@
 @media (prefers-reduced-motion: reduce) {
   #currentAnchor .fi-md-card,
   #currentAnchor .md-htmlblock-container > div > a:only-child:has(> :is(b, strong)),
-  #currentAnchor .fi-md-gallery--pair > img,
+  #currentAnchor .fi-md-gallery--wall > img,
   #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(2):last-child) > img,
-  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3)) > img,
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(3):last-child) > img,
+  #currentAnchor :is(.fi-md-gallery, .md-htmlblock-container > div:only-child:has(> img)):has(> img:nth-child(4)) > img,
   #currentAnchor .fi-md-gallery--stack .fi-md-gallery__card,
   #currentAnchor .fi-md-gallery--stack .fi-md-gallery__card img,
   #currentAnchor .fi-md-gallery--stack .fi-md-gallery__nav,
