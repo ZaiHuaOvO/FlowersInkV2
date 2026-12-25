@@ -593,16 +593,24 @@
   height: var(--fi-floating-panel-height);
 }
 
-/* 回到顶部上方：横条紧贴右边缘，迷你方块与回到顶部同右缘对齐 */
+/* 回到顶部上方：横条与迷你方块都与回到顶部同右缘对齐，点开时从方块位置向左展开；
+   靠左对齐放不下横条时退回贴右边缘的 --above-narrow。
+   完整面板展开态仍贴右边缘，避免压到正文列 */
 .fi-floating--above {
-  --fi-floating-right: calc(var(--fi-space-3) + var(--fi-safe-right));
+  --fi-floating-right: calc(96px + var(--fi-safe-right));
+  --fi-floating-mini-right: calc(96px + var(--fi-safe-right));
   --fi-floating-bottom: calc(
     48px + 75px + var(--fi-space-3) + var(--fi-safe-bottom)
   );
-  --fi-floating-mini-right: calc(96px + var(--fi-safe-right));
-  --fi-floating-mini-bottom: calc(
-    48px + 75px + var(--fi-space-3) + var(--fi-safe-bottom)
-  );
+  --fi-floating-mini-bottom: var(--fi-floating-bottom);
+}
+
+.fi-floating--above.fi-floating--expanded {
+  right: calc(var(--fi-space-3) + var(--fi-safe-right));
+}
+
+.fi-floating--above-narrow {
+  --fi-floating-right: calc(var(--fi-space-3) + var(--fi-safe-right));
 }
 
 .fi-floating--dragged {
@@ -646,6 +654,7 @@
   border: 1px solid var(--fi-border-strong);
   border-radius: inherit;
   pointer-events: none;
+  transition: border-color var(--fi-motion-fast) var(--fi-ease-standard);
 }
 
 .fi-floating--expanded .fi-floating__surface {
@@ -685,14 +694,14 @@
 
 .fi-floating__info,
 .fi-floating__bar .fi-music-round,
-.fi-floating__bar .fi-music-iconbtn {
+.fi-floating__expand {
   opacity: 1;
   transition: opacity var(--fi-motion-fast) var(--fi-ease-standard);
 }
 
 .fi-floating--mini .fi-floating__info,
 .fi-floating--mini .fi-floating__bar .fi-music-round,
-.fi-floating--mini .fi-floating__bar .fi-music-iconbtn {
+.fi-floating--mini .fi-floating__expand {
   opacity: 0;
   transition: opacity var(--fi-motion-fast) var(--fi-ease-standard);
 }
@@ -757,7 +766,47 @@
   align-items: center;
   gap: var(--fi-space-3);
   height: 100%;
-  padding: var(--fi-space-2) var(--fi-space-2) var(--fi-space-2) var(--fi-space-3);
+  padding: var(--fi-space-2) 75px var(--fi-space-2) var(--fi-space-3);
+}
+
+/* 展开按钮占满横条右端 75px（与收起前的迷你方块足迹重合）：
+   从迷你点击展开后指针无需移动仍落在按钮上，再点一次即可打开完整面板 */
+.fi-floating__expand {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 75px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0 var(--fi-radius-lg) var(--fi-radius-lg) 0;
+  background: transparent;
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--fi-motion-fast) var(--fi-ease-standard),
+    background-color var(--fi-motion-fast) var(--fi-ease-standard),
+    opacity var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating__expand:hover {
+  color: var(--fi-primary);
+  background: color-mix(in srgb, var(--fi-primary) 8%, transparent);
+}
+
+.fi-floating__expand:active {
+  background: var(--fi-primary-outline);
+}
+
+.fi-floating__expand:focus-visible {
+  outline: 2px solid var(--fi-primary);
+  outline-offset: -4px;
 }
 
 @media (min-width: 769px) {
@@ -771,10 +820,16 @@
     user-select: none;
   }
 
+  .fi-floating__mini {
+    touch-action: none;
+  }
+
   .fi-floating--dragging .fi-floating__bar,
   .fi-floating--dragging .fi-floating__bar *,
   .fi-floating--dragging .fi-floating__head,
-  .fi-floating--dragging .fi-floating__head * {
+  .fi-floating--dragging .fi-floating__head *,
+  .fi-floating--dragging .fi-floating__mini,
+  .fi-floating--dragging .fi-floating__mini * {
     cursor: grabbing;
   }
 }
@@ -787,7 +842,7 @@
 
 .fi-floating--compact .fi-floating__bar {
   gap: var(--fi-space-2);
-  padding: var(--fi-space-2) var(--fi-space-1) var(--fi-space-2) var(--fi-space-2);
+  padding: var(--fi-space-2) 75px var(--fi-space-2) var(--fi-space-2);
 }
 
 .fi-floating--compact .fi-floating__cover {
@@ -805,9 +860,18 @@
   font-size: var(--fi-font-size-md);
 }
 
-.fi-floating--compact .fi-floating__bar .fi-music-iconbtn {
-  width: 36px;
-  height: 36px;
+.fi-floating--expand-left .fi-floating__bar {
+  padding: var(--fi-space-2) var(--fi-space-3) var(--fi-space-2) 75px;
+}
+
+.fi-floating--expand-left.fi-floating--compact .fi-floating__bar {
+  padding: var(--fi-space-2) var(--fi-space-2) var(--fi-space-2) 75px;
+}
+
+.fi-floating--expand-left .fi-floating__expand {
+  right: auto;
+  left: 0;
+  border-radius: var(--fi-radius-lg) 0 0 var(--fi-radius-lg);
 }
 
 .fi-floating__info {
@@ -842,7 +906,8 @@
   font-weight: var(--fi-font-weight-medium);
 }
 
-/* 迷你态：75px 圆角方块，外圈描边显示播放进度，中间是封面 */
+/* 迷你态：75px 圆角方块，外圈描边显示播放进度，中间是封面。
+   悬停放大并抬升表面、按下回弹，明确提示可点击 */
 .fi-floating__mini {
   position: relative;
   display: block;
@@ -854,6 +919,35 @@
   background: transparent;
   color: var(--fi-text-muted);
   cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating__mini:hover {
+  transform: scale(1.04);
+}
+
+.fi-floating__mini:active {
+  transform: scale(0.96);
+}
+
+.fi-floating--dragging .fi-floating__mini,
+.fi-floating--dragging .fi-floating__mini:hover,
+.fi-floating--dragging .fi-floating__mini:active {
+  transform: none;
+}
+
+.fi-floating--mini:has(.fi-floating__mini:hover) .fi-floating__surface {
+  box-shadow: var(--fi-shadow-hover);
+}
+
+.fi-floating--mini:has(.fi-floating__mini:hover) .fi-floating__surface::after {
+  border-color: color-mix(
+    in srgb,
+    var(--fi-primary) 38%,
+    var(--fi-border-strong)
+  );
 }
 
 .fi-floating__mini:focus-visible {
@@ -871,16 +965,27 @@
 
 .fi-floating__mini-track {
   stroke: color-mix(in srgb, var(--fi-border-strong) 72%, var(--fi-bg-elevated));
+  transition: stroke var(--fi-motion-fast) var(--fi-ease-standard);
 }
 
 .fi-floating__mini-progress {
   stroke: var(--fi-primary);
   stroke-dasharray: 100;
-  transition: stroke-dashoffset var(--fi-motion-normal) linear;
+  transition:
+    stroke-dashoffset var(--fi-motion-normal) linear,
+    stroke var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating__mini:hover .fi-floating__mini-track {
+  stroke: color-mix(in srgb, var(--fi-primary) 34%, var(--fi-border-strong));
 }
 
 .fi-floating__mini:hover .fi-floating__mini-progress {
   stroke: var(--fi-primary-hover);
+}
+
+.fi-floating__mini:active .fi-floating__mini-progress {
+  stroke: var(--fi-primary-active);
 }
 
 .fi-floating__mini-cover {
@@ -901,12 +1006,12 @@
   box-shadow: none;
 }
 
-/* 悬停/键盘聚焦时的角落关闭浮窗（完整面板内已有独立关闭按钮） */
+/* 悬停/键盘聚焦时的角落关闭浮窗（完整面板内已有独立关闭按钮；需盖在迷你方块之上） */
 .fi-floating__close {
   position: absolute;
   top: -8px;
   right: -8px;
-  z-index: 2;
+  z-index: 4;
   display: grid;
   place-items: center;
   width: 28px;
@@ -929,7 +1034,7 @@
     transform var(--fi-motion-fast) var(--fi-ease-standard),
     color var(--fi-motion-fast) var(--fi-ease-standard),
     background-color var(--fi-motion-fast) var(--fi-ease-standard),
-    visibility var(--fi-motion-fast) var(--fi-ease-standard);
+    visibility 0s linear var(--fi-motion-fast);
 }
 
 .fi-floating:not(.fi-floating--expanded):hover .fi-floating__close,
@@ -939,6 +1044,12 @@
   visibility: visible;
   pointer-events: auto;
   transform: scale(1);
+  transition:
+    opacity var(--fi-motion-fast) var(--fi-ease-standard),
+    transform var(--fi-motion-fast) var(--fi-ease-standard),
+    color var(--fi-motion-fast) var(--fi-ease-standard),
+    background-color var(--fi-motion-fast) var(--fi-ease-standard),
+    visibility 0s linear 0s;
 }
 
 .fi-floating__close:hover {
@@ -1138,7 +1249,7 @@
 
   .fi-floating__bar {
     gap: var(--fi-space-2);
-    padding: var(--fi-space-2) var(--fi-space-1) var(--fi-space-2) var(--fi-space-3);
+    padding: var(--fi-space-2) 75px var(--fi-space-2) var(--fi-space-3);
   }
 
   .fi-floating__cover {
@@ -1185,12 +1296,15 @@
   .fi-floating--mini .fi-floating__info,
   .fi-floating__bar .fi-music-round,
   .fi-floating--mini .fi-floating__bar .fi-music-round,
-  .fi-floating__bar .fi-music-iconbtn,
-  .fi-floating--mini .fi-floating__bar .fi-music-iconbtn {
+  .fi-floating__expand,
+  .fi-floating--mini .fi-floating__expand {
     transition: none;
     animation: none;
   }
 
+  .fi-floating__mini,
+  .fi-floating__surface::after,
+  .fi-floating__mini-track,
   .fi-floating__mini-progress,
   .fi-floating__close,
   .fi-music-round,

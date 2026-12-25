@@ -15,13 +15,14 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { MusicPlayerService } from '../../../services/music-player.service';
 import { MusicProgressComponent } from '../music-progress/music-progress.component';
 
-type FloatingPlacement = 'beside' | 'above';
+type FloatingPlacement = 'beside' | 'above' | 'aboveNarrow';
 
 /**
  * 全站悬浮迷你播放器：只在用户主动选歌后出现。
  * 三种形态：完整面板 → 横条 → 迷你圆角方块（外圈为播放进度）。
- * 首次播放与移出后自动收成方块，鼠标移入 / 触摸点击方块展开成横条；
- * 收起不改变播放状态，关闭则由服务停止音频并清空当前歌曲。
+ * 首次播放与移出后自动收成方块；桌面端方块可拖拽、悬停显示关闭角标，
+ * 点击后展开成横条（靠左边缘时改为向右展开，展开按钮留在方块原位置），
+ * 再点展开按钮打开完整面板；收起不改变播放状态，关闭则由服务停止音频并清空当前歌曲。
  */
 @Component({
   selector: 'flower-floating-player',
@@ -34,12 +35,14 @@ type FloatingPlacement = 'beside' | 'above';
         class="fi-floating"
         [class.fi-floating--mini]="isMini()"
         [class.fi-floating--expanded]="music.expanded()"
-        [class.fi-floating--above]="placement() === 'above'"
+        [class.fi-floating--above]="placement() !== 'beside'"
+        [class.fi-floating--above-narrow]="placement() === 'aboveNarrow'"
         [class.fi-floating--compact]="isCompactBar()"
         [class.fi-floating--dragged]="dragPos() !== null"
         [class.fi-floating--dragging]="dragging()"
         [class.fi-floating--pinned]="pinned()"
-        [style.right.px]="dragPos()?.right ?? null"
+        [class.fi-floating--expand-left]="leftAnchor() !== null"
+        [style.right.px]="floatingRight()"
         [style.bottom.px]="dragPos()?.bottom ?? null"
         [style.--fi-floating-bar-w]="barWidthPx()"
         [style.--fi-floating-panel-height]="panelHeightPx()"
@@ -117,7 +120,7 @@ type FloatingPlacement = 'beside' | 'above';
               <button
                 #expandBtn
                 type="button"
-                class="fi-music-iconbtn"
+                class="fi-floating__expand"
                 aria-label="展开播放器"
                 (click)="expand()"
               >
@@ -143,7 +146,8 @@ type FloatingPlacement = 'beside' | 'above';
               type="button"
               class="fi-floating__mini"
               [attr.aria-label]="miniAriaLabel()"
-              (click)="onMiniClick()"
+              (pointerdown)="onMiniPointerDown($event)"
+              (click)="onMiniClick($event)"
             >
               <svg
                 class="fi-floating__mini-ring"
@@ -400,6 +404,8 @@ export class FloatingPlayerComponent {
   /** 桌面端拖动后的位置（以视口右边与底边为锚，三态切换时右边缘保持不动）；为空时使用默认位置 */
   readonly dragPos = signal<{ right: number; bottom: number } | null>(null);
   readonly dragging = signal(false);
+  /** 迷你方块拖到靠左后改为以左边缘为锚展开，此时记录固定的左边缘坐标 */
+  readonly leftAnchor = signal<number | null>(null);
   /** 完整面板被固定时禁止自动收起，直到用户取消固定、手动收起或切歌 */
   readonly pinned = signal(false);
   /** 桌面端默认在回到顶部左侧；放不下时移到回到顶部上方，避开正文列 */
@@ -410,6 +416,8 @@ export class FloatingPlayerComponent {
   readonly panelHeightState = signal(503);
   readonly panelHeightPx = computed(() => `${this.panelHeightState()}px`);
 
+  private readonly layoutWidth = signal(0);
+
   readonly isMini = computed(
     () => this.music.minimized() && !this.music.expanded(),
   );
@@ -418,14 +426,47 @@ export class FloatingPlayerComponent {
   );
   readonly isCompactBar = computed(() => this.barWidth() < 300);
 
+  /** 根部当前状态的目标宽度，用于左锚展开时反推 right */
+  private readonly stateWidth = computed(() => {
+    if (this.music.expanded()) {
+      return 380;
+    }
+    if (this.isMini()) {
+      return 75;
+    }
+    return this.barWidth();
+  });
+
+  readonly floatingRight = computed<number | null>(() => {
+    const pos = this.dragPos();
+    if (!pos) {
+      return null;
+    }
+    const anchor = this.leftAnchor();
+    if (anchor === null) {
+      return pos.right;
+    }
+    const viewportWidth = this.layoutWidth();
+    if (!viewportWidth) {
+      return pos.right;
+    }
+    return viewportWidth - anchor - this.stateWidth();
+  });
+
   private dragStart: {
     pointerId: number;
     offsetX: number;
     offsetY: number;
     width: number;
     height: number;
+    startX: number;
+    startY: number;
+    pending: boolean;
   } | null = null;
   private readonly dragMargin = 12;
+  private readonly dragThreshold = 4;
+  private readonly doubleClickWindow = 500;
+  private readonly doubleClickDistance = 16;
   private readonly besideGap = 16;
   private readonly minBarWidth = 230;
   private readonly autoMinimizeDelay = 4000;
@@ -433,11 +474,38 @@ export class FloatingPlayerComponent {
   private readonly stagedMinimizeDelay = 340;
   private minimizeTimer: number | null = null;
   private stageTwoTimer: number | null = null;
+  private suppressMiniClick = false;
+  private suppressClickTimer: number | null = null;
+  private miniClickOrigin: { x: number; y: number; at: number } | null = null;
   private pointerInside = false;
   private lastTrackKey: string | null = null;
   private placementObserver: MutationObserver | null = null;
   private placementRaf: number | null = null;
   private panelObserver: ResizeObserver | null = null;
+
+  private readonly onDocumentClickCapture = (event: MouseEvent): void => {
+    const origin = this.miniClickOrigin;
+    if (!origin) {
+      return;
+    }
+    if (!this.isBar() || !this.music.hasTrack()) {
+      this.miniClickOrigin = null;
+      return;
+    }
+    if (this.now() - origin.at > this.doubleClickWindow) {
+      this.miniClickOrigin = null;
+      return;
+    }
+    const dx = event.clientX - origin.x;
+    const dy = event.clientY - origin.y;
+    if (Math.hypot(dx, dy) > this.doubleClickDistance) {
+      return;
+    }
+    this.miniClickOrigin = null;
+    event.preventDefault();
+    event.stopPropagation();
+    this.expand();
+  };
 
   readonly collapsedSub = computed(() => {
     if (this.music.status() === 'error') {
@@ -495,6 +563,10 @@ export class FloatingPlayerComponent {
   });
 
   constructor() {
+    if (typeof document !== 'undefined') {
+      document.addEventListener('click', this.onDocumentClickCapture, true);
+    }
+
     effect(() => {
       const key = this.music.track()?.key ?? null;
       if (key === this.lastTrackKey) {
@@ -505,7 +577,9 @@ export class FloatingPlayerComponent {
       this.clearStageTwoTimer();
       this.pointerInside = false;
       this.pinned.set(false);
+      this.miniClickOrigin = null;
       if (!key) {
+        this.leftAnchor.set(null);
         this.panelObserver?.disconnect();
         this.panelObserver = null;
         this.panelHeightState.set(503);
@@ -533,6 +607,10 @@ export class FloatingPlayerComponent {
     this.destroyRef.onDestroy(() => {
       this.clearMinimizeTimer();
       this.clearStageTwoTimer();
+      this.clearSuppressClickTimer();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('click', this.onDocumentClickCapture, true);
+      }
       if (
         this.placementRaf !== null &&
         typeof cancelAnimationFrame === 'function'
@@ -550,6 +628,7 @@ export class FloatingPlayerComponent {
     }
     this.clearMinimizeTimer();
     this.clearStageTwoTimer();
+    this.miniClickOrigin = null;
     this.music.setMinimized(false);
     this.music.setExpanded(true);
     afterNextRender(
@@ -565,6 +644,7 @@ export class FloatingPlayerComponent {
   collapse(): void {
     this.clearMinimizeTimer();
     this.clearStageTwoTimer();
+    this.miniClickOrigin = null;
     this.pinned.set(false);
     this.music.setExpanded(false);
     this.music.setMinimized(false);
@@ -579,8 +659,21 @@ export class FloatingPlayerComponent {
     );
   }
 
-  onMiniClick(): void {
-    this.expandMiniToBar(true);
+  onMiniClick(event: MouseEvent): void {
+    if (this.suppressMiniClick) {
+      this.suppressMiniClick = false;
+      return;
+    }
+    const pointerType = (event as PointerEvent).pointerType;
+    const isMouseClick = event.detail > 0 && pointerType !== 'touch';
+    this.expandMiniToBar();
+    if (isMouseClick) {
+      this.miniClickOrigin = {
+        x: event.clientX,
+        y: event.clientY,
+        at: this.now(),
+      };
+    }
   }
 
   togglePin(): void {
@@ -600,10 +693,14 @@ export class FloatingPlayerComponent {
   closePlayer(): void {
     this.clearMinimizeTimer();
     this.clearStageTwoTimer();
+    this.clearSuppressClickTimer();
     this.pointerInside = false;
     this.dragStart = null;
     this.dragging.set(false);
+    this.suppressMiniClick = false;
+    this.miniClickOrigin = null;
     this.pinned.set(false);
+    this.leftAnchor.set(null);
     this.dragPos.set(null);
     this.music.close();
   }
@@ -623,9 +720,6 @@ export class FloatingPlayerComponent {
     this.pointerInside = true;
     this.clearMinimizeTimer();
     this.clearStageTwoTimer();
-    if (this.isMini()) {
-      this.expandMiniToBar(false);
-    }
   }
 
   onPointerLeave(event: PointerEvent): void {
@@ -668,8 +762,40 @@ export class FloatingPlayerComponent {
     });
   }
 
+  onMiniPointerDown(event: PointerEvent): void {
+    if (
+      event.button !== 0 ||
+      this.isMobileViewport() ||
+      this.dragStart !== null
+    ) {
+      return;
+    }
+    const root = this.floatingRoot?.nativeElement;
+    if (!root) {
+      return;
+    }
+    const rect = root.getBoundingClientRect();
+    this.clearMinimizeTimer();
+    this.clearStageTwoTimer();
+    // 先记录按下位置，移动超过阈值才算拖拽，否则交给 click 展开成横条
+    this.dragStart = {
+      pointerId: event.pointerId,
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top,
+      width: rect.width,
+      height: rect.height,
+      startX: event.clientX,
+      startY: event.clientY,
+      pending: true,
+    };
+  }
+
   onDragStart(event: PointerEvent): void {
-    if (event.button !== 0 || this.isMobileViewport()) {
+    if (
+      event.button !== 0 ||
+      this.isMobileViewport() ||
+      this.dragStart !== null
+    ) {
       return;
     }
     const target = event.target as HTMLElement | null;
@@ -682,15 +808,17 @@ export class FloatingPlayerComponent {
     }
     const rect = root.getBoundingClientRect();
     this.clearMinimizeTimer();
+    // 和其他拖拽一样先等指针移动超过阈值：避免双击的第二下落在横条上时被拖拽逻辑吃掉
     this.dragStart = {
       pointerId: event.pointerId,
       offsetX: event.clientX - rect.left,
       offsetY: event.clientY - rect.top,
       width: rect.width,
       height: rect.height,
+      startX: event.clientX,
+      startY: event.clientY,
+      pending: true,
     };
-    this.dragging.set(true);
-    event.preventDefault();
   }
 
   onDragMove(event: PointerEvent): void {
@@ -701,6 +829,28 @@ export class FloatingPlayerComponent {
       typeof document === 'undefined'
     ) {
       return;
+    }
+    if (start.pending) {
+      const dx = event.clientX - start.startX;
+      const dy = event.clientY - start.startY;
+      if (Math.hypot(dx, dy) < this.dragThreshold) {
+        return;
+      }
+      start.pending = false;
+      if (this.leftAnchor() !== null) {
+        const root = this.floatingRoot?.nativeElement;
+        const pos = this.dragPos();
+        if (root) {
+          const rect = root.getBoundingClientRect();
+          this.leftAnchor.set(null);
+          this.dragPos.set({
+            right: this.layoutViewportWidth() - rect.left - rect.width,
+            bottom: pos?.bottom ?? this.dragMargin,
+          });
+        }
+      }
+      this.miniClickOrigin = null;
+      this.dragging.set(true);
     }
     const viewportWidth = this.layoutViewportWidth();
     const viewportHeight = document.documentElement.clientHeight;
@@ -736,7 +886,20 @@ export class FloatingPlayerComponent {
       return;
     }
     this.dragStart = null;
+    const wasPending = start.pending;
+    const wasDragging = this.dragging();
     this.dragging.set(false);
+    if (wasPending) {
+      return;
+    }
+    if (wasDragging && this.isMini()) {
+      this.suppressMiniClick = true;
+      this.clearSuppressClickTimer();
+      this.suppressClickTimer = window.setTimeout(() => {
+        this.suppressClickTimer = null;
+        this.suppressMiniClick = false;
+      }, 0);
+    }
     if (!this.pointerInside && !this.isMini()) {
       this.scheduleAutoMinimize();
     }
@@ -773,27 +936,39 @@ export class FloatingPlayerComponent {
     }
     if (this.isMobileViewport()) {
       this.dragPos.set(null);
+      this.leftAnchor.set(null);
       return;
     }
     this.clampDraggedIntoView(true);
   }
 
-  private expandMiniToBar(focusBar: boolean): void {
+  private expandMiniToBar(): void {
     if (!this.isMini()) {
       return;
     }
     this.clearMinimizeTimer();
     this.clearStageTwoTimer();
+    const pos = this.dragPos();
+    if (pos && !this.isMobileViewport()) {
+      const viewportWidth = this.layoutViewportWidth();
+      const miniLeft = viewportWidth - pos.right - 75;
+      const normalLeft = viewportWidth - pos.right - this.barWidth();
+      this.leftAnchor.set(
+        normalLeft < this.dragMargin
+          ? Math.max(this.dragMargin, miniLeft)
+          : null,
+      );
+    } else {
+      this.leftAnchor.set(null);
+    }
     this.music.setMinimized(false);
     afterNextRender(
       () => {
         this.updatePlacement();
         this.clampDraggedIntoView(true);
-        if (focusBar) {
-          const target =
-            this.barPlayBtn?.nativeElement ?? this.expandBtn?.nativeElement;
-          target?.focus({ preventScroll: true });
-        }
+        const target =
+          this.expandBtn?.nativeElement ?? this.barPlayBtn?.nativeElement;
+        target?.focus({ preventScroll: true });
         if (this.isMobileViewport()) {
           this.scheduleAutoMinimize();
         }
@@ -846,8 +1021,10 @@ export class FloatingPlayerComponent {
       return;
     }
     this.clearMinimizeTimer();
+    this.miniClickOrigin = null;
     this.music.setMinimized(true);
     this.music.setExpanded(false);
+    this.leftAnchor.set(null);
     afterNextRender(
       () => {
         this.updatePlacement();
@@ -855,6 +1032,17 @@ export class FloatingPlayerComponent {
       },
       { injector: this.injector },
     );
+  }
+
+  private clearSuppressClickTimer(): void {
+    if (this.suppressClickTimer !== null) {
+      window.clearTimeout(this.suppressClickTimer);
+      this.suppressClickTimer = null;
+    }
+  }
+
+  private now(): number {
+    return typeof performance !== 'undefined' ? performance.now() : Date.now();
   }
 
   private clearStageTwoTimer(): void {
@@ -997,16 +1185,12 @@ export class FloatingPlayerComponent {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
       return;
     }
+    const viewportWidth = this.layoutViewportWidth();
+    this.layoutWidth.set(viewportWidth);
     if (this.isMobileViewport()) {
-      if (this.placement() !== 'beside') {
-        this.placement.set('beside');
-      }
-      if (this.barWidth() !== 340) {
-        this.barWidth.set(340);
-      }
+      this.applyPlacement('beside', 340);
       return;
     }
-    const viewportWidth = this.layoutViewportWidth();
     const article = document.querySelector<HTMLElement>('#currentAnchor');
     let exclusionRight = 0;
     if (article) {
@@ -1033,30 +1217,34 @@ export class FloatingPlayerComponent {
       viewportWidth - backTopRight - backTopWidth - this.besideGap - 340;
     const besideFits = exclusionRight <= 0 || besideLeft >= exclusionRight + 8;
     if (besideFits) {
-      if (this.placement() !== 'beside') {
-        this.placement.set('beside');
-      }
-      if (this.barWidth() !== 340) {
-        this.barWidth.set(340);
-      }
+      this.applyPlacement('beside', 340);
       return;
     }
-    const aboveRight = 12;
-    const available = Math.floor(
-      viewportWidth - aboveRight - exclusionRight - 12,
+    // 横条与迷你方块右缘对齐，点开时才能从方块位置向左展开且展开按钮落在指针下
+    const aboveAvailable = Math.floor(
+      viewportWidth - backTopRight - exclusionRight - 12,
     );
-    if (available < this.minBarWidth) {
-      if (this.placement() !== 'beside') {
-        this.placement.set('beside');
-      }
-      if (this.barWidth() !== 340) {
-        this.barWidth.set(340);
-      }
+    if (aboveAvailable >= this.minBarWidth) {
+      this.applyPlacement('above', Math.min(340, aboveAvailable));
       return;
     }
-    const width = Math.min(340, available);
-    if (this.placement() !== 'above') {
-      this.placement.set('above');
+    const narrowRight = 12;
+    const narrowAvailable = Math.floor(
+      viewportWidth - narrowRight - exclusionRight - 12,
+    );
+    if (narrowAvailable >= this.minBarWidth) {
+      this.applyPlacement('aboveNarrow', Math.min(340, narrowAvailable));
+      return;
+    }
+    this.applyPlacement('beside', 340);
+  }
+
+  private applyPlacement(
+    placement: FloatingPlacement,
+    width: number,
+  ): void {
+    if (this.placement() !== placement) {
+      this.placement.set(placement);
     }
     if (this.barWidth() !== width) {
       this.barWidth.set(width);
@@ -1076,13 +1264,41 @@ export class FloatingPlayerComponent {
     const viewportWidth = this.layoutViewportWidth();
     const viewportHeight = document.documentElement.clientHeight;
     const minTop = this.dragTopInset();
-    const maxLeft = Math.max(
-      this.dragMargin,
-      viewportWidth - width - this.dragMargin,
-    );
     const maxBottom = Math.max(
       this.dragMargin,
       viewportHeight - height - minTop,
+    );
+    const bottom = this.clampValue(
+      pos.bottom,
+      this.dragMargin,
+      maxBottom,
+    );
+    const anchor = this.leftAnchor();
+    if (anchor !== null) {
+      const maxAnchor = Math.max(
+        this.dragMargin,
+        viewportWidth - width - this.dragMargin,
+      );
+      const nextAnchor = this.clampValue(
+        anchor,
+        this.dragMargin,
+        maxAnchor,
+      );
+      const baseRight = Math.max(
+        this.dragMargin,
+        viewportWidth - nextAnchor - 75,
+      );
+      if (nextAnchor !== anchor) {
+        this.leftAnchor.set(nextAnchor);
+      }
+      if (baseRight !== pos.right || bottom !== pos.bottom) {
+        this.dragPos.set({ right: baseRight, bottom });
+      }
+      return;
+    }
+    const maxLeft = Math.max(
+      this.dragMargin,
+      viewportWidth - width - this.dragMargin,
     );
     const left = this.clampValue(
       viewportWidth - pos.right - width,
@@ -1090,11 +1306,6 @@ export class FloatingPlayerComponent {
       maxLeft,
     );
     const right = viewportWidth - left - width;
-    const bottom = this.clampValue(
-      pos.bottom,
-      this.dragMargin,
-      maxBottom,
-    );
     if (right !== pos.right || bottom !== pos.bottom) {
       this.dragPos.set({ right, bottom });
     }
