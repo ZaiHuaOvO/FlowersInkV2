@@ -36,6 +36,12 @@ export const TAG_FEEDS = [
     title: `${SITE_NAME} · 好物`,
     description: '再花用过、买过、真心觉得值得分享的东西。',
   },
+  {
+    slug: 'baozang',
+    tag: '宝藏',
+    title: `${SITE_NAME} · 宝藏`,
+    description: '再花真心喜欢的书、歌、电影、动漫与游戏，分享给愿意看到的人。',
+  },
 ];
 
 /** 目录型路径统一补尾斜杠，与 nginx 实际服务地址保持一致 */
