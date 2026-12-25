@@ -6,16 +6,28 @@ import {
   SITE_ORIGIN,
   SITE_NAME,
   SITE_DESCRIPTION,
-  SITE_IMAGE,
-  SITE_LANGUAGE,
   buildRssXml,
   buildTagRssXml,
   buildSitemapXml,
   TAG_FEEDS,
-  escapeXml,
   normalizeDescription,
   withTrailingSlash,
 } from './seo-files.mjs';
+import {
+  API_ORIGIN,
+  FRIEND_LINK_LIMIT,
+  buildPersonSchema,
+  buildWebSiteSchema,
+  escapeHtml,
+  escapeHtmlAttr,
+  formatDate,
+  injectSeoHtml,
+  pickRelatedBlogs,
+  renderBlogDetailPage,
+  renderFriendLinks,
+  renderGameDetailPage,
+  renderLifeDetailPage,
+} from './seo-shell.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,16 +35,17 @@ const projectRoot = path.resolve(__dirname, '..');
 const distRoot = path.join(projectRoot, 'dist', 'flowers-ink-v2', 'browser');
 // 模板读取 Angular 构建产物（含 <script> 注入），而非源码模板（源码无 script 标签）
 const templatePath = path.join(distRoot, 'index.html');
+// 未注入 SEO 外壳的原始模板，存到 browser/ 之外：服务器定时任务补生成新文章外壳时
+// 直接读它，不需要从已注入过的页面里清理旧标签
+const rawTemplatePath = path.join(projectRoot, 'dist', 'flowers-ink-v2', 'seo-template.html');
 // 站点常量以及 sitemap / rss 的生成逻辑都在 seo-files.mjs 里：服务器上每小时重跑
 // 的定时任务（scripts/generate-seo-files.mjs）调用的是同一份实现，两边不会走偏。
 // 这里用别名接住原有名字，避免为了改名把整个文件都动一遍。
 const siteOrigin = SITE_ORIGIN;
-const apiOrigin = 'https://api.flowersink.com';
+const apiOrigin = API_ORIGIN;
 const siteName = SITE_NAME;
 const siteDescription = SITE_DESCRIPTION;
-const siteLanguage = SITE_LANGUAGE;
-const defaultOgImage = SITE_IMAGE;
-const friendLinkLimit = 8;
+const friendLinkLimit = FRIEND_LINK_LIMIT;
 const useMockData = process.env.FLOWERSINK_STATIC_SEO_MOCK === '1';
 const allowOptionalFailure = process.env.FLOWERSINK_STATIC_SEO_OPTIONAL === '1';
 const changelogDataPath = path.join(
@@ -49,32 +62,16 @@ marked.setOptions({
   gfm: true,
 });
 
-/** 提取 markdown 正文第一张图片地址 */
-function extractFirstImage(content) {
-  const match = String(content ?? '').match(/!\[[^\]]*]\(([^)]+)\)/);
-  return match ? match[1] : null;
-}
-
-/** 图片地址转绝对地址（相对路径补全到 API 域名） */
-function toAbsoluteImageUrl(url) {
-  const value = String(url ?? '').trim();
-  if (!value) {
-    return null;
-  }
-  if (/^https?:\/\//i.test(value)) {
-    return value;
-  }
-  try {
-    return new URL(value, apiOrigin).toString();
-  } catch {
-    return null;
-  }
-}
+const markdownToHtml = (content) => marked.parse(content || '');
 
 async function main() {
   await ensureDistExists();
 
   const template = await fs.readFile(templatePath, 'utf8');
+  // 存一份未注入的原始模板，供服务器定时任务补生成新文章 / 新点滴 / 新游戏的外壳
+  await writeFileEnsured(rawTemplatePath, template);
+  // /welcome 已改为 301 到首页，旧的静态外壳不再生成（产物里残留的就地清掉）
+  await fs.rm(path.join(distRoot, 'welcome'), { recursive: true, force: true });
   const data = await loadSiteData();
 
   const blogItems = data.blogs?.data?.data ?? [];
@@ -111,10 +108,6 @@ async function main() {
     writeFileEnsured(
       path.join(distRoot, 'circle', 'index.html'),
       renderFriendCirclePage(template),
-    ),
-    writeFileEnsured(
-      path.join(distRoot, 'welcome', 'index.html'),
-      renderWelcomePage(template, blogItems, friendLinks, '/'),
     ),
     writeFileEnsured(
       path.join(distRoot, 'index.html'),
@@ -198,7 +191,33 @@ async function main() {
     );
     await writeFileEnsured(
       filePath,
-      renderBlogDetailPage(template, blog, friendLinks),
+      renderBlogDetailPage(template, blog, friendLinks, {
+        markdownToHtml,
+        relatedBlogs: pickRelatedBlogs(blogItems, blog),
+      }),
+    );
+  }
+
+  // /game/:id 与 /life/:id 是弹窗详情路由，但都会被站内链接与搜索结果直接访问。
+  // 之前没有专属外壳时它们会回落到首页 index.html（canonical 指向首页），
+  // 导致这些详情页在 Google 眼里全部是首页的重复页。
+  for (const game of games) {
+    if (game?.id === undefined || game?.id === null) {
+      continue;
+    }
+    await writeFileEnsured(
+      path.join(distRoot, 'game', String(game.id), 'index.html'),
+      renderGameDetailPage(template, game, friendLinks),
+    );
+  }
+
+  for (const item of lifeItems) {
+    if (item?.id === undefined || item?.id === null) {
+      continue;
+    }
+    await writeFileEnsured(
+      path.join(distRoot, 'life', String(item.id), 'index.html'),
+      renderLifeDetailPage(template, item, friendLinks),
     );
   }
 }
@@ -264,7 +283,7 @@ async function loadSiteData() {
       fetchOptional('/world/book/list'),
       fetchOptional('/world/game/list'),
       fetchOptional('/equipment/list'),
-      fetchOptional('/life', { limit: '100' }),
+      fetchOptional('/life', { limit: '999' }),
     ]);
 
     return { blogs, links, books, games, equipment, life };
@@ -477,60 +496,6 @@ function renderLinkApplyPage(template) {
   });
 }
 
-function renderBlogDetailPage(template, blog, friendLinks) {
-  const title = `${blog.title} | ${siteName}`;
-  const description = normalizeDescription(blog.description || blog.content);
-  const canonicalPath = `/blog/blog-detail/${blog.id}`;
-  const articleHtml = marked.parse(blog.content || '');
-  const ogImage =
-    toAbsoluteImageUrl(extractFirstImage(blog.content)) || defaultOgImage;
-  const schema = buildArticleSchema(blog, canonicalPath, description, ogImage);
-  const breadcrumb = buildBreadcrumbSchema(blog, canonicalPath);
-
-  const body = `
-    <main class="fi-seo-shell fi-seo-article">
-      <nav class="fi-seo-breadcrumb" aria-label="Breadcrumb">
-        <a href="${withTrailingSlash('/welcome')}">首页</a>
-        <span>/</span>
-        <a href="${withTrailingSlash('/blog/all')}">博客归档</a>
-        <span>/</span>
-        <span>${escapeHtml(blog.title)}</span>
-      </nav>
-      <article>
-        <header class="fi-seo-header">
-          <h1>${escapeHtml(blog.title)}</h1>
-          <p>${escapeHtml(description)}</p>
-          <p class="fi-seo-meta">${escapeHtml(blog.tag || '')} · ${formatDate(blog.date)}</p>
-        </header>
-        <div class="fi-seo-markdown">
-          ${articleHtml}
-        </div>
-      </article>
-      <aside class="fi-seo-side">
-        <section class="fi-seo-section">
-          <h2>友情链接</h2>
-          ${renderFriendLinks(friendLinks.slice(0, friendLinkLimit))}
-        </section>
-      </aside>
-    </main>
-  `;
-
-  return injectSeoHtml(template, {
-    title,
-    description,
-    canonicalPath,
-    ogType: 'article',
-    ogImage,
-    body,
-    extraHead: `
-      <meta property="article:published_time" content="${new Date(blog.date).toISOString()}">
-      <meta property="article:tag" content="${escapeHtmlAttr(blog.tag || '')}">
-      <script type="application/ld+json">${JSON.stringify(schema)}</script>
-      <script type="application/ld+json">${JSON.stringify(breadcrumb)}</script>
-    `,
-  });
-}
-
 function renderAboutPage(template, friendLinks) {
   const body = `
     <main class="fi-seo-shell">
@@ -627,11 +592,17 @@ function renderGamePage(template, games, friendLinks) {
       const coverImg = cover
         ? `<img class="fi-seo-thumb fi-seo-thumb-game" loading="lazy" src="${escapeHtmlAttr(cover)}" alt="${escapeHtmlAttr(game.name)}封面" />`
         : '';
+      const gameUrl = game?.id !== undefined && game?.id !== null
+        ? withTrailingSlash(`/game/${game.id}`)
+        : '';
+      const nameHtml = gameUrl
+        ? `<a href="${gameUrl}">${escapeHtml(game.name)}</a>`
+        : escapeHtml(game.name);
       return `
         <article class="fi-seo-card fi-seo-item">
           ${coverImg}
           <div>
-            <h2>${escapeHtml(game.name)}</h2>
+            <h2>${nameHtml}</h2>
             <p>${escapeHtml(normalizeDescription(game.description || ''))}</p>
             <p class="fi-seo-meta">${escapeHtml(game.platform || '')}${game.time ? ` · ${game.time}h` : ''}${escapeHtml(game.gameType ? ` · ${game.gameType}` : '')}</p>
           </div>
@@ -756,9 +727,11 @@ function renderLifePage(template, lifeItems, friendLinks) {
     ? lifeItems.map((item) => {
       const title = String(item?.title ?? '').trim();
       const excerpt = normalizeDescription(item?.content ?? '');
-      const heading = title
-        ? `<h3>${escapeHtml(title)}</h3>`
+      const detailUrl = item?.id !== undefined && item?.id !== null
+        ? withTrailingSlash(`/life/${item.id}`)
         : '';
+      const headingText = title || excerpt.slice(0, 30) || '一条点滴';
+      const heading = `<h3>${detailUrl ? `<a href="${detailUrl}">${escapeHtml(headingText)}</a>` : escapeHtml(headingText)}</h3>`;
       return `
         <article class="fi-seo-card">
           ${heading}
@@ -917,197 +890,6 @@ function renderNotFoundPage(template) {
   });
 }
 
-function injectSeoHtml(template, options) {  const canonicalUrl = new URL(
-    withTrailingSlash(options.canonicalPath),
-    siteOrigin,
-  ).toString();
-  const ogImage = options.ogImage || defaultOgImage;
-  const bodyContent = options.body;
-  let html = cleanupDefaultHeadTags(template);
-
-  const head = `
-    <title>${escapeHtml(options.title)}</title>
-    <meta name="description" content="${escapeHtmlAttr(options.description)}">
-    <meta name="robots" content="${escapeHtmlAttr(options.robots ?? 'index,follow')}">
-    <meta property="og:site_name" content="${escapeHtmlAttr(siteName)}">
-    <meta property="og:locale" content="${siteLanguage}">
-    <meta property="og:title" content="${escapeHtmlAttr(options.title)}">
-    <meta property="og:description" content="${escapeHtmlAttr(options.description)}">
-    <meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}">
-    <meta property="og:type" content="${escapeHtmlAttr(options.ogType)}">
-    <meta property="og:image" content="${escapeHtmlAttr(ogImage)}">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${escapeHtmlAttr(options.title)}">
-    <meta name="twitter:description" content="${escapeHtmlAttr(options.description)}">
-    <meta name="twitter:image" content="${escapeHtmlAttr(ogImage)}">
-    <link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}">
-    <link rel="alternate" type="application/rss+xml" title="${siteName}" href="${siteOrigin}/rss.xml">
-    ${options.extraHead ?? ''}
-  `;
-
-  html = html
-    .replace(/<title>[\s\S]*?<\/title>/i, head)
-    .replace(
-      /<app-root>[\s\S]*?<\/app-root>/i,
-      `<app-root>${bodyContent}${buildBootHint()}</app-root>`,
-    );
-
-  // noscript 兜底：禁用 JS 时 Angular 永远不会接管，静态壳必须自己可见，
-  // 而加载提示要永久藏起来——否则它会一直显示「正在加载」却永远等不到结果
-  html = html.replace(
-    '</head>',
-    `<style>${buildStaticSeoStyle()}</style>` +
-      `<noscript><style>.fi-seo-shell{visibility:visible}.fi-boot-hint{display:none}</style></noscript></head>`,
-  );
-
-  return html;
-}
-
-// 放在 app-root 内，Angular 接管时会连同静态壳一起被替换掉，不需要额外的清理代码
-function buildBootHint() {
-  return `
-    <div class="fi-boot-hint" role="status">
-      <span class="fi-boot-hint__spinner" aria-hidden="true"></span>
-      <span class="fi-boot-hint__text">正在加载…</span>
-    </div>
-  `;
-}
-
-function buildStaticSeoStyle() {
-  return `
-    app-root{display:block}
-    app-root a{color:#8b5a2b;text-decoration:none}
-    app-root a:hover{text-decoration:underline}
-    /* Angular 启动前藏起静态壳，用户只看到空白背景：用 visibility 而非 opacity，
-       否则壳里的链接仍可点击、可 Tab 聚焦，也会被读屏软件读一遍 */
-    .fi-seo-shell{visibility:hidden}
-    /* 加载提示延迟出现：启动够快时（<600ms）用户根本看不到它，只有慢连接才给反馈；
-       pointer-events:none 保证它不挡任何点击 */
-    .fi-boot-hint{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:var(--fi-space-2);pointer-events:none;opacity:0;color:var(--fi-text-muted);animation:fi-boot-hint-in .24s ease .6s forwards}
-    .fi-boot-hint__spinner{width:18px;height:18px;border:2px solid var(--fi-primary-outline);border-top-color:var(--fi-primary);border-radius:50%;animation:fi-boot-spin .8s linear infinite}
-    .fi-boot-hint__text{font-size:var(--fi-font-size-sm);letter-spacing:.02em}
-    @keyframes fi-boot-hint-in{to{opacity:1}}
-    @keyframes fi-boot-spin{to{transform:rotate(360deg)}}
-    .fi-seo-shell{display:flex;flex-direction:column;gap:24px}
-    .fi-seo-header h1{margin:0 0 12px;font-size:2rem;line-height:1.2;color:#5b3f20}
-    .fi-seo-header p,.fi-seo-meta{margin:0;color:#6f604f;line-height:1.7}
-    .fi-seo-section{display:flex;flex-direction:column;gap:12px}
-    .fi-seo-section h2{margin:0;font-size:1.25rem;color:#5b3f20}
-    .fi-seo-card,.fi-seo-link-item{padding:16px 18px;border:1px solid #e6d6c0;border-radius:16px;background:#fff}
-    .fi-seo-card h2{margin:0 0 8px;font-size:1.15rem}
-    .fi-seo-card h3{margin:0 0 8px;font-size:1.05rem}
-    .fi-seo-card p{margin:0 0 8px;line-height:1.8}
-    .fi-seo-item{display:flex;gap:14px;align-items:flex-start}
-    .fi-seo-thumb{flex:0 0 auto;object-fit:cover;border-radius:8px}
-    .fi-seo-thumb-book{width:64px;height:88px}
-    .fi-seo-thumb-game{width:88px;height:64px}
-    .fi-seo-link-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-    .fi-seo-link-item h3{margin:0 0 6px;font-size:1rem}
-    .fi-seo-link-item p{margin:0;color:#6f604f;line-height:1.7}
-    .fi-seo-article{gap:32px}
-    .fi-seo-markdown{line-height:1.9}
-    .fi-seo-markdown img{max-width:100%;height:auto}
-    .fi-seo-markdown pre{overflow:auto;padding:16px;border-radius:12px;background:#f5efe5}
-    .fi-seo-breadcrumb{display:flex;gap:8px;flex-wrap:wrap;color:#6f604f}
-    .fi-seo-side{display:flex;flex-direction:column;gap:16px}
-    @media (min-width: 960px){.fi-seo-article{display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:start}}
-  `;
-}
-
-function renderFriendLinks(friendLinks) {
-  if (!friendLinks.length) {
-    return '<p>友情链接整理中。</p>';
-  }
-
-  return `
-    <div class="fi-seo-link-list">
-      ${friendLinks.map((link) => `
-        <article class="fi-seo-link-item">
-          <h3><a href="${escapeHtmlAttr(link.url)}" target="_blank" rel="noopener external">${escapeHtml(link.name)}</a></h3>
-          <p>${escapeHtml(link.description || '')}</p>
-        </article>
-      `).join('')}
-    </div>
-  `;
-}
-
-function buildWebSiteSchema() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: siteName,
-    url: `${siteOrigin}/`,
-    inLanguage: siteLanguage,
-    description: siteDescription,
-    publisher: {
-      '@type': 'Person',
-      name: '再花',
-    },
-  };
-}
-
-function buildPersonSchema() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: '再花',
-    url: `${siteOrigin}/about/`,
-    jobTitle: '前端工程师',
-    knowsAbout: ['前端开发', 'Angular', '随笔写作', '游戏'],
-    sameAs: ['https://github.com/ZaiHuaOvO'],
-  };
-}
-
-function buildArticleSchema(blog, canonicalPath, description, ogImage) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: blog.title,
-    description,
-    image: ogImage,
-    inLanguage: siteLanguage,
-    keywords: blog.tag || undefined,
-    author: {
-      '@type': 'Person',
-      name: '再花',
-    },
-    publisher: {
-      '@type': 'Person',
-      name: '再花',
-    },
-    datePublished: new Date(blog.date).toISOString(),
-    dateModified: new Date(blog.date).toISOString(),
-    mainEntityOfPage: `${siteOrigin}${withTrailingSlash(canonicalPath)}`,
-  };
-}
-
-function buildBreadcrumbSchema(blog, canonicalPath) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: '首页',
-        item: `${siteOrigin}/`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: '博客归档',
-        item: `${siteOrigin}${withTrailingSlash('/blog/all')}`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: blog.title,
-        item: `${siteOrigin}${withTrailingSlash(canonicalPath)}`,
-      },
-    ],
-  };
-}
-
 function buildMockData() {
   return {
     blogs: {
@@ -1144,53 +926,9 @@ function buildMockData() {
   };
 }
 
-function formatDate(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-
-  return new Intl.DateTimeFormat('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
-}
-
 async function writeFileEnsured(targetPath, content) {
   await fs.mkdir(path.dirname(targetPath), { recursive: true });
   await fs.writeFile(targetPath, content, 'utf8');
-}
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function escapeHtmlAttr(value) {
-  return escapeHtml(value);
-}
-
-function removeTagAll(input, pattern) {
-  return input.replace(pattern, '');
-}
-
-function cleanupDefaultHeadTags(input) {
-  let html = input;
-  html = removeTagAll(html, /<link rel="canonical"[^>]*>/gi);
-  html = removeTagAll(html, /<meta property="og:title"[^>]*>/gi);
-  html = removeTagAll(html, /<meta property="og:description"[^>]*>/gi);
-  html = removeTagAll(html, /<meta property="og:image"[^>]*>/gi);
-  html = removeTagAll(html, /<meta property="og:url"[^>]*>/gi);
-  html = removeTagAll(html, /<meta property="og:type"[^>]*>/gi);
-  html = removeTagAll(html, /<meta name="description"[^>]*>/gi);
-  html = removeTagAll(html, /<meta name="keywords"[^>]*>/gi);
-  html = removeTagAll(html, /<meta name="robots"[^>]*>/gi);
-  return html;
 }
 
 main().catch((error) => {

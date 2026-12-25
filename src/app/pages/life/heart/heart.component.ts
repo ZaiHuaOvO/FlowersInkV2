@@ -14,6 +14,7 @@ import {
 import { DatePipe, isPlatformBrowser, NgClass } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { NzAffixModule } from 'ng-zorro-antd/affix';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -165,12 +166,16 @@ export class HeartComponent implements OnInit, AfterViewInit, OnDestroy {
   /** 按 lifeId 取评论区数据源（内部记忆化，保证引用稳定） */
   readonly sourceFor: (lifeId: number) => CommentSource;
 
+  /** 列表页标题（与路由 title 一致），关闭详情弹窗后恢复 */
+  private static readonly ListTitle = '花墨 | 点滴';
+
   constructor(
     private readonly lifeService: LifeService,
     private readonly windowService: WindowService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly modal: NzModalService,
+    private readonly title: Title,
   ) {
     this.sourceFor = memoizeLifeCommentSources(this.lifeService);
     this.windowService.bindIsMobile(this.destroyRef, (isMobile) => {
@@ -196,6 +201,7 @@ export class HeartComponent implements OnInit, AfterViewInit, OnDestroy {
           this.detailModalRef = null;
           this.detailOpening = false;
           this.activeDetailId = null;
+          this.title.setTitle(HeartComponent.ListTitle);
         }
       });
   }
@@ -510,6 +516,12 @@ export class HeartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private showDetailModal(item: LifeTimelineItem): void {
+    // 与 /life/:id 静态外壳标题保持一致（无标题时取正文前 24 字）
+    const detailTitle =
+      String(item.title ?? '').trim() ||
+      String(item.content ?? '').replace(/\s+/g, ' ').trim().slice(0, 24) ||
+      '一条点滴';
+    this.title.setTitle(`${detailTitle} | 再花的点滴 | 花墨`);
     this.detailModalRef = this.modal.create({
       nzContent: LifeDialogComponent,
       nzData: item,
@@ -531,6 +543,7 @@ export class HeartComponent implements OnInit, AfterViewInit, OnDestroy {
       this.detailOpening = false;
       this.detailModalRef = null;
       this.activeDetailId = null;
+      this.title.setTitle(HeartComponent.ListTitle);
       const restoreY = this.restoreScrollOnClose ? this.savedListScrollY : 0;
       this.restoreScrollOnClose = false;
       // 等弹窗彻底关闭、CDK 解锁文档后再同步 URL 与滚动位置。

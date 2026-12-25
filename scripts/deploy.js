@@ -21,10 +21,20 @@ const STALE_DAYS = 7;
 const REMOTE_SCRIPTS_PATH = '/www/wwwroot/FlowersInkV2/scripts';
 const SSH_KEY = path.join(process.env.HOME || process.env.USERPROFILE, '.ssh', 'flowersink_rsa');
 const DIST_DIR = path.resolve(__dirname, '..', 'dist', 'flowers-ink-v2', 'browser');
-// 服务器定时任务要用的脚本：sitemap / rss 每个小时在服务器上重跑一次，
-// 让新文章不必等主站重新部署就能进 sitemap 和 RSS（逻辑与构建共用）
+// 服务器定时任务要用的脚本：sitemap / rss 每小时在服务器上重跑一次，
+// 让新文章不必等主站重新部署就能进 sitemap 和 RSS（逻辑与构建共用）；
+// 每 5 分钟的 --shells-only 还要补新文章 / 游戏 / 点滴的静态 SEO 外壳。
 const SEO_SCRIPTS_DIR = path.resolve(__dirname);
-const SEO_SCRIPT_FILES = ['seo-files.mjs', 'generate-seo-files.mjs'];
+const SEO_SCRIPT_FILES = ['seo-files.mjs', 'seo-shell.mjs', 'generate-seo-files.mjs'];
+const MARKED_LIB_DIR = path.resolve(
+  __dirname,
+  '..',
+  'node_modules',
+  'marked',
+  'lib',
+);
+const TEMPLATE_DIR = path.resolve(__dirname, '..', 'dist', 'flowers-ink-v2');
+const REMOTE_PROJECT_PATH = '/www/wwwroot/FlowersInkV2';
 
 // 部署后必须刷新边缘缓存：index.html 有 300 秒缓存，不刷新的话旧 HTML
 // 会继续引用这次已经换掉的旧 chunk，最长 5 分钟内访客是白屏。
@@ -37,6 +47,7 @@ const ESA_PURGE_DIRS = [
   'https://flowersink.com/about/',
   'https://flowersink.com/book/',
   'https://flowersink.com/equipment/',
+  'https://flowersink.com/game/',
 ];
 
 function run(cmd) {
@@ -100,6 +111,8 @@ console.log('  ~ 把代码装进小包裹，咻~ 发射！');
 run(
   `tar czf - -C "${DIST_DIR}" . | ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_HOST} ` +
     `"set -e; tar xzf - -C ${REMOTE_PATH}; ` +
+    // /welcome 已改为 301 到首页，清掉旧的静态外壳目录（否则严格 404 回退下会残留可访问页面）
+    `rm -rf ${REMOTE_PATH}/welcome; ` +
     `find ${REMOTE_PATH} -maxdepth 1 -name 'chunk-*.js' -mtime +${STALE_DAYS} -delete; ` +
     `find ${REMOTE_PATH} -maxdepth 1 -name 'main-*.js' -mtime +${STALE_DAYS} -delete; ` +
     `find ${REMOTE_PATH} -maxdepth 1 -name 'polyfills-*.js' -mtime +${STALE_DAYS} -delete; ` +
@@ -119,6 +132,9 @@ console.log('  ╭' + '─'.repeat(36) + '╮');
 console.log('  │   🕒 同步定时任务用的小脚本~       │');
 console.log('  ╰' + '─'.repeat(36) + '╯');
 run(`tar czf - -C "${SEO_SCRIPTS_DIR}" ${SEO_SCRIPT_FILES.join(' ')} | ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_HOST} "mkdir -p ${REMOTE_SCRIPTS_PATH} && tar xzf - -C ${REMOTE_SCRIPTS_PATH} && chown -R www:www ${REMOTE_SCRIPTS_PATH}"`);
+// 服务器上没有 node_modules：把 marked 的单文件 ESM 构建和未注入的原始 HTML 模板一并同步过去
+run(`tar czf - -C "${MARKED_LIB_DIR}" marked.esm.js | ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_HOST} "tar xzf - -C ${REMOTE_SCRIPTS_PATH} && chown www:www ${REMOTE_SCRIPTS_PATH}/marked.esm.js"`);
+run(`tar czf - -C "${TEMPLATE_DIR}" seo-template.html | ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_HOST} "tar xzf - -C ${REMOTE_PROJECT_PATH} && chown www:www ${REMOTE_PROJECT_PATH}/seo-template.html"`);
 console.log('  ~ 脚本已就位（定时任务在服务器 crontab 里）～');
 
 console.log('');

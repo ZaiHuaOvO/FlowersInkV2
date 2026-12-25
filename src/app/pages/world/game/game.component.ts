@@ -1,5 +1,6 @@
 import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { Component, DestroyRef, inject, PLATFORM_ID, signal } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
@@ -89,12 +90,16 @@ export class GameComponent {
   /** 关闭弹窗后把焦点还给触发的卡片 */
   private lastTriggerElement: HTMLElement | null = null;
 
+  /** 列表页标题（与路由 title 一致），关闭详情弹窗后恢复 */
+  private static readonly ListTitle = '花墨 | 游戏';
+
   constructor(
     private readonly world: WorldService,
     private readonly modal: NzModalService,
     private readonly windowService: WindowService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
+    private readonly title: Title,
   ) {
     this.columns = this.getColumns(
       this.windowService.getWindowWidth() || 1440,
@@ -150,6 +155,7 @@ export class GameComponent {
           this.detailModalRef = null;
           this.detailOpening = false;
           this.activeDetailId = null;
+          this.title.setTitle(GameComponent.ListTitle);
         }
       });
   }
@@ -260,6 +266,8 @@ export class GameComponent {
   }
 
   private showDetailModal(game: GameRecord): void {
+    // 详情页静态外壳的标题就是「游戏名 | 花墨」，运行时保持一致，避免 Angular 路由标题把它盖回泛化标题
+    this.title.setTitle(`${game.name} | 花墨`);
     this.detailModalRef = this.modal.create({
       nzContent: GameDetailDialogComponent,
       nzData: game,
@@ -280,6 +288,7 @@ export class GameComponent {
       this.detailOpening = false;
       this.detailModalRef = null;
       this.activeDetailId = null;
+      this.title.setTitle(GameComponent.ListTitle);
       const restoreY = this.restoreScrollOnClose ? this.savedListScrollY : null;
       this.restoreScrollOnClose = false;
       const trigger = this.lastTriggerElement;

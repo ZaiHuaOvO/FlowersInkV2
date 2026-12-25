@@ -55,13 +55,20 @@ export function escapeXml(value) {
     .replace(/'/g, '&apos;');
 }
 
-/** 把 markdown 正文压成一行纯文本摘要，供 RSS 的 description 使用 */
+/** 把 markdown 正文压成一行纯文本摘要，供 meta description / RSS / 卡片摘要使用 */
 export function normalizeDescription(value) {
   return (
     String(value ?? '')
-      .replace(/[#>*`[\]_~-]/g, ' ')
-      .replace(/\!\[[^\]]*]\([^)]*\)/g, ' ')
-      .replace(/\[[^\]]*]\([^)]*\)/g, ' ')
+      // 代码块整段丢掉（里面常含 URL 与符号）
+      .replace(/```[\s\S]*?```/g, ' ')
+      // 图片整张丢掉，链接只留文字：必须在去掉 []() 之前处理，否则会漏出裸 URL
+      .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]*)]\([^)]*\)/g, '$1')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/^#{1,6}\s+/gm, '')
+      .replace(/^\s*[-*+]\s+/gm, '')
+      .replace(/^\s*>\s?/gm, '')
+      .replace(/[*`~]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 160) || SITE_DESCRIPTION
@@ -113,9 +120,11 @@ export function buildTagRssXml(blogs, feed) {
 }
 
 export function buildSitemapXml(blogs) {
+  // 只收录自 canonical 的 HTML 页面：
+  // - /welcome 已 301 到首页，收录它只会让 GSC 报「提交的网址未选为规范网址」
+  // - rss.xml 是订阅源，不是网页，靠 <link rel="alternate"> 被发现即可
   const staticUrls = [
     { url: '/', changefreq: 'daily', priority: 1.0 },
-    { url: '/welcome', changefreq: 'monthly', priority: 0.6 },
     { url: '/blog/all', changefreq: 'weekly', priority: 0.8 },
     { url: '/blog/article', changefreq: 'weekly', priority: 0.8 },
     { url: '/link', changefreq: 'weekly', priority: 0.5 },
@@ -126,12 +135,6 @@ export function buildSitemapXml(blogs) {
     { url: '/equipment', changefreq: 'monthly', priority: 0.5 },
     { url: '/changelog', changefreq: 'monthly', priority: 0.3 },
     { url: '/life', changefreq: 'weekly', priority: 0.6 },
-    { url: '/rss.xml', changefreq: 'daily', priority: 0.4 },
-    ...TAG_FEEDS.map((feed) => ({
-      url: `/rss-${feed.slug}.xml`,
-      changefreq: 'daily',
-      priority: 0.3,
-    })),
   ];
 
   const entries = [
