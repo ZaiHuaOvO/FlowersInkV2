@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 541,
+  "total": 542,
   "records": [
+    {
+      "uid": "cf42df6",
+      "type": "style",
+      "date": "2026-12-25",
+      "desc": "悬浮播放器展开按钮改为与播放键同尺寸的圆形悬停效果",
+      "important": false,
+      "repo": "site",
+      "sha": "cf42df6f77c322db80034c834c2782dd8b3ed358"
+    },
     {
       "uid": "de51478",
       "type": "feat",
