@@ -38,7 +38,8 @@ type FloatingPlacement = 'beside' | 'above';
         [class.fi-floating--compact]="isCompactBar()"
         [class.fi-floating--dragged]="dragPos() !== null"
         [class.fi-floating--dragging]="dragging()"
-        [style.left.px]="dragPos()?.left ?? null"
+        [class.fi-floating--pinned]="pinned()"
+        [style.right.px]="dragPos()?.right ?? null"
         [style.bottom.px]="dragPos()?.bottom ?? null"
         [style.--fi-floating-bar-w]="barWidthPx()"
         [style.--fi-floating-panel-height]="panelHeightPx()"
@@ -201,6 +202,33 @@ type FloatingPlacement = 'beside' | 'above';
                 class="fi-floating__head"
                 (pointerdown)="onDragStart($event)"
               >
+                <button
+                  type="button"
+                  class="fi-music-iconbtn fi-floating__pin"
+                  [class.fi-floating__pin--active]="pinned()"
+                  [attr.aria-pressed]="pinned()"
+                  [attr.aria-label]="
+                    pinned() ? '取消固定播放器' : '固定播放器'
+                  "
+                  [attr.title]="pinned() ? '取消固定' : '固定显示'"
+                  (click)="togglePin()"
+                >
+                  @if (pinned()) {
+                    <span
+                      nz-icon
+                      nzType="pushpin"
+                      nzTheme="fill"
+                      aria-hidden="true"
+                    ></span>
+                  } @else {
+                    <span
+                      nz-icon
+                      nzType="pushpin"
+                      nzTheme="outline"
+                      aria-hidden="true"
+                    ></span>
+                  }
+                </button>
                 <div class="fi-floating__head-actions">
                   <button
                     #collapseBtn
@@ -369,9 +397,11 @@ export class FloatingPlayerComponent {
   @ViewChild('floatingRoot')
   private floatingRoot?: ElementRef<HTMLElement>;
 
-  /** 桌面端拖动后的位置（以视口底边为锚，尺寸变化时底边保持不动）；为空时使用默认位置 */
-  readonly dragPos = signal<{ left: number; bottom: number } | null>(null);
+  /** 桌面端拖动后的位置（以视口右边与底边为锚，三态切换时右边缘保持不动）；为空时使用默认位置 */
+  readonly dragPos = signal<{ right: number; bottom: number } | null>(null);
   readonly dragging = signal(false);
+  /** 完整面板被固定时禁止自动收起，直到用户取消固定、手动收起或切歌 */
+  readonly pinned = signal(false);
   /** 桌面端默认在回到顶部左侧；放不下时移到回到顶部上方，避开正文列 */
   readonly placement = signal<FloatingPlacement>('beside');
   readonly barWidth = signal(340);
@@ -474,6 +504,7 @@ export class FloatingPlayerComponent {
       this.clearMinimizeTimer();
       this.clearStageTwoTimer();
       this.pointerInside = false;
+      this.pinned.set(false);
       if (!key) {
         this.panelObserver?.disconnect();
         this.panelObserver = null;
@@ -534,6 +565,7 @@ export class FloatingPlayerComponent {
   collapse(): void {
     this.clearMinimizeTimer();
     this.clearStageTwoTimer();
+    this.pinned.set(false);
     this.music.setExpanded(false);
     this.music.setMinimized(false);
     afterNextRender(
@@ -551,12 +583,27 @@ export class FloatingPlayerComponent {
     this.expandMiniToBar(true);
   }
 
+  togglePin(): void {
+    if (!this.music.hasTrack()) {
+      return;
+    }
+    const next = !this.pinned();
+    this.pinned.set(next);
+    if (next) {
+      this.clearMinimizeTimer();
+      this.clearStageTwoTimer();
+      return;
+    }
+    this.scheduleAutoMinimize();
+  }
+
   closePlayer(): void {
     this.clearMinimizeTimer();
     this.clearStageTwoTimer();
     this.pointerInside = false;
     this.dragStart = null;
     this.dragging.set(false);
+    this.pinned.set(false);
     this.dragPos.set(null);
     this.music.close();
   }
@@ -671,12 +718,13 @@ export class FloatingPlayerComponent {
       minTop,
       maxTop,
     );
+    const left = this.clampValue(
+      event.clientX - start.offsetX,
+      this.dragMargin,
+      maxLeft,
+    );
     this.dragPos.set({
-      left: this.clampValue(
-        event.clientX - start.offsetX,
-        this.dragMargin,
-        maxLeft,
-      ),
+      right: viewportWidth - left - start.width,
       bottom: viewportHeight - top - start.height,
     });
     event.preventDefault();
@@ -755,7 +803,7 @@ export class FloatingPlayerComponent {
   }
 
   private minimize(): void {
-    if (!this.music.hasTrack() || this.isMini()) {
+    if (!this.music.hasTrack() || this.isMini() || this.pinned()) {
       return;
     }
     this.clearMinimizeTimer();
@@ -794,7 +842,7 @@ export class FloatingPlayerComponent {
   }
 
   private minimizeToMini(): void {
-    if (!this.music.hasTrack() || this.isMini()) {
+    if (!this.music.hasTrack() || this.isMini() || this.pinned()) {
       return;
     }
     this.clearMinimizeTimer();
@@ -818,7 +866,7 @@ export class FloatingPlayerComponent {
 
   private scheduleAutoMinimize(): void {
     this.clearMinimizeTimer();
-    if (!this.music.hasTrack() || this.isMini()) {
+    if (!this.music.hasTrack() || this.isMini() || this.pinned()) {
       return;
     }
     if (typeof window === 'undefined') {
@@ -1036,14 +1084,19 @@ export class FloatingPlayerComponent {
       this.dragMargin,
       viewportHeight - height - minTop,
     );
-    const left = this.clampValue(pos.left, this.dragMargin, maxLeft);
+    const left = this.clampValue(
+      viewportWidth - pos.right - width,
+      this.dragMargin,
+      maxLeft,
+    );
+    const right = viewportWidth - left - width;
     const bottom = this.clampValue(
       pos.bottom,
       this.dragMargin,
       maxBottom,
     );
-    if (left !== pos.left || bottom !== pos.bottom) {
-      this.dragPos.set({ left, bottom });
+    if (right !== pos.right || bottom !== pos.bottom) {
+      this.dragPos.set({ right, bottom });
     }
   }
 

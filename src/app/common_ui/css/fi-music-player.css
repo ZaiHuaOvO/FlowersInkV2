@@ -606,8 +606,7 @@
 }
 
 .fi-floating--dragged {
-  right: auto;
-  bottom: auto;
+  left: auto;
 }
 
 .fi-floating--dragging {
@@ -992,12 +991,22 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--fi-space-2);
   min-height: 44px;
   margin: 0 calc(var(--fi-space-2) * -1) -4px;
   padding: 0 var(--fi-space-2);
   background: var(--fi-bg-elevated);
+}
+
+.fi-floating__pin--active {
+  color: var(--fi-primary);
+  background: color-mix(in srgb, var(--fi-primary) 10%, transparent);
+}
+
+.fi-floating__pin--active:hover {
+  color: var(--fi-primary-hover);
+  background: color-mix(in srgb, var(--fi-primary) 14%, transparent);
 }
 
 .fi-floating__head-actions {
