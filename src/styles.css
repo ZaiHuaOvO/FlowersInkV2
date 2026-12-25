@@ -20,6 +20,8 @@
 @import url('app/common_ui/css/markdown-zaihua.css');
 @import url('app/common_ui/css/markdown-components.css');
 @import url('app/common_ui/css/markdown-comment.css');
+@import url('app/common_ui/css/fi-music-player.css');
+@import url('app/common_ui/css/fi-work-showcase.css');
 @import url('app/common_ui/css/comment.css');
 html,
 body {
