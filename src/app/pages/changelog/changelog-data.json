@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 542,
+  "total": 543,
   "records": [
+    {
+      "uid": "0307bb8",
+      "type": "feat",
+      "date": "2026-12-25",
+      "desc": "新增《花之宝藏》刊物的独立 RSS 订阅源",
+      "important": false,
+      "repo": "site",
+      "sha": "0307bb8d8c97d8338e381bb466adc9794b9c3ff5"
+    },
     {
       "uid": "cf42df6",
       "type": "style",
