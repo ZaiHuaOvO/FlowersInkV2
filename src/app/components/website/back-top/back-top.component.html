@@ -1,6 +1,8 @@
 <div
   class="back-top"
   [class.back-top--visible]="visible"
+  [class.back-top--with-player]="music.hasTrack() && !music.minimized()"
+  [class.back-top--with-mini]="music.hasTrack() && music.minimized()"
   (mouseenter)="onMouseEnter()"
   (mouseleave)="onMouseLeave()"
   (click)="scrollToTop()"

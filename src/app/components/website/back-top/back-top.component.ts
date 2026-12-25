@@ -1,5 +1,6 @@
-import { ChangeDetectorRef, Component, HostListener } from "@angular/core";
+import { ChangeDetectorRef, Component, HostListener, inject } from "@angular/core";
 import { NzIconModule } from "ng-zorro-antd/icon";
+import { MusicPlayerService } from "../../../services/music-player.service";
 
 @Component({
   selector: "flower-back-top",
@@ -11,6 +12,8 @@ import { NzIconModule } from "ng-zorro-antd/icon";
 export class BackTopComponent {
   isHovered = false;
   visible = false;
+  /** 移动端悬浮播放器出现时让出位置，桌面端保持原位 */
+  readonly music = inject(MusicPlayerService);
 
   constructor(private cdr: ChangeDetectorRef) {}
 

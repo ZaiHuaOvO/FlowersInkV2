@@ -1,0 +1,103 @@
+@if (errorMessage(); as error) {
+  <div class="fi-work-error" role="note">
+    <span
+      class="fi-work-error-icon"
+      nz-icon
+      nzType="info-circle"
+      nzTheme="outline"
+      aria-hidden="true"
+    ></span>
+    <div class="fi-work-error-body">
+      <div class="fi-work-error-title">作品展示内容有误</div>
+      <div class="fi-work-error-text">{{ error }}</div>
+    </div>
+  </div>
+} @else if (view(); as item) {
+  <div
+    class="fi-work-showcase"
+    [class.fi-work-showcase--book]="item.kind === 'book'"
+    [class.fi-work-showcase--screen]="item.kind === 'movie' || item.kind === 'anime'"
+    [class.fi-work-showcase--game]="item.kind === 'game'"
+    [class.fi-work-showcase--landscape]="item.mediaShape === 'landscape'"
+    [class.fi-work-showcase--solo]="item.meta.length === 0"
+    [class.fi-work-showcase--stacked]="stacked()"
+    [style.--fi-work-ratio]="frameRatio()"
+    role="group"
+    [attr.aria-label]="groupAriaLabel()"
+  >
+    <div class="fi-work-media">
+      <div class="fi-work-media-frame">
+        @if (hasMedia()) {
+          <button
+            type="button"
+            class="fi-work-cover-button"
+            (click)="openPreview(coverImg)"
+            [attr.aria-label]="previewAriaLabel()"
+          >
+            <img
+              #coverImg
+              flImgFade
+              class="fi-work-cover"
+              [src]="mediaSrc()"
+              [alt]="mediaAlt()"
+              loading="lazy"
+              decoding="async"
+              (load)="onImageLoad($event)"
+              (error)="onImageError()"
+            />
+          </button>
+        } @else {
+          <div
+            class="fi-work-cover-placeholder"
+            role="img"
+            [attr.aria-label]="mediaAlt() + '（暂不可用）'"
+          >
+            <span class="fi-work-cover-initial" aria-hidden="true">{{
+              placeholderInitial()
+            }}</span>
+            <span class="fi-work-cover-fallback" aria-hidden="true">{{
+              placeholderText()
+            }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="fi-work-body">
+      <div class="fi-work-main">
+        <div class="fi-work-head">
+          @if (item.badge) {
+            <nz-tag flTag flTagVariant="outline" class="fi-work-badge">{{
+              item.badge
+            }}</nz-tag>
+          }
+          <div class="fi-work-title">{{ item.title }}</div>
+        </div>
+
+        @if (item.subtitle) {
+          <div class="fi-work-subtitle">{{ item.subtitle }}</div>
+        }
+
+        @if (item.primary) {
+          <div class="fi-work-primary">
+            @if (item.primaryLabel) {
+              <span class="fi-work-primary-label">{{ item.primaryLabel }}</span>
+            }
+            <span class="fi-work-primary-value">{{ item.primary }}</span>
+          </div>
+        }
+      </div>
+
+      @if (item.meta.length > 0) {
+        <dl class="fi-work-meta">
+          @for (row of item.meta; track row.label + ':' + row.value) {
+            <div class="fi-work-meta-row">
+              <dt class="fi-work-meta-label">{{ row.label }}</dt>
+              <dd class="fi-work-meta-value">{{ row.value }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </div>
+  </div>
+}

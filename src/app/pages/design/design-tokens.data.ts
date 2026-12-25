@@ -273,6 +273,7 @@ export const MOTION_DURATIONS: DesignToken[] = [
 
 export const MOTION_EASES: DesignToken[] = [
   { name: '--fi-ease-standard', usage: '全站统一缓动：起步快、末尾极慢地安定下来', kind: 'motion' },
+  { name: '--fi-ease-drawer', usage: '尺寸连续形变：抽屉展开/收起与悬浮播放器三态过渡', kind: 'motion' },
 ];
 
 export const MOTION_LIFTS: DesignToken[] = [
@@ -470,6 +471,81 @@ export function readToken(name: string): string {
 
 ![洱海](assets/img/web/洱海.png)
 > 照片说明：图片后紧跟的引用块会自动变成居中图注。
+
+#### 音乐播放器
+
+正文里用 \`music-player\` 代码块插入一首歌，会渲染成专辑封面主导的播放器；点击播放后由全站唯一的悬浮播放器接管，切歌、收起 / 关闭和站内切换路由都会保持同步。JSON 中 \`title\`、\`artist\`、\`cover\` 必填，可选 \`album\`、\`audio\`、\`platformUrl\`、\`note\`；\`audio\` 与 \`platformUrl\` 至少填写一个，示例音频为 30 秒试听片段。
+
+\`\`\`music-player
+{
+  "title": "Luv Letter",
+  "artist": "DJ OKAWARI",
+  "album": "MIRROR",
+  "cover": "assets/music/luv-letter-cover.jpg",
+  "audio": "assets/music/luv-letter-preview.m4a",
+  "platformUrl": "https://music.apple.com/jp/album/luv-letter/322094298?i=322094334",
+  "note": "钢琴和鼓点一层层铺开，像把没寄出的信折好放回抽屉。"
+}
+\`\`\`
+
+\`\`\`music-player
+{
+  "title": "Flower Dance",
+  "artist": "DJ OKAWARI",
+  "album": "Kaleidoscope",
+  "cover": "assets/music/flower-dance-cover.jpg",
+  "audio": "assets/music/flower-dance-preview.m4a",
+  "platformUrl": "https://music.apple.com/jp/album/flower-dance/445788118?i=445788320",
+  "note": "适合单曲循环的鼓点与钢琴，读长文的时候听刚刚好。"
+}
+\`\`\`
+
+#### 作品展示
+
+正文里用 \`fi-book\`、\`fi-work\`、\`fi-game\` 代码块插入作品卡片，分别展示书籍、影视（\`type: movie\` 或 \`anime\`）与游戏。块内按「字段名: 值」逐行填写，\`title\` 与 \`cover\` / \`poster\` 必填（书籍还需 \`author\`）；字段缺失或地址非法时原位提示错误，不影响整篇文章。
+
+\`\`\`fi-book
+title: 小王子
+originalTitle: Le Petit Prince
+author: 安托万·德·圣-埃克苏佩里
+translator: 马振聘
+publisher: 人民文学出版社
+year: 2003
+cover: assets/img/web/小雏菊.png
+\`\`\`
+
+\`\`\`fi-work
+type: movie
+title: 千与千寻
+originalTitle: 千と千尋の神隠し
+year: 2001
+director: 宫崎骏
+studio: 吉卜力工作室
+region: 日本
+poster: assets/img/web/龙娘.jpeg
+\`\`\`
+
+\`\`\`fi-work
+type: anime
+title: 葬送的芙莉莲
+originalTitle: 葬送のフリーレン
+year: 2023
+director: 斋藤圭一郎
+studio: MADHOUSE
+region: 日本
+poster: assets/img/web/再花猫猫头.png
+\`\`\`
+
+\`\`\`fi-game
+title: 塞尔达传说：旷野之息
+originalTitle: The Legend of Zelda: Breath of the Wild
+platform: Nintendo Switch
+developer: 任天堂企划制作本部
+publisher: 任天堂
+year: 2017
+genre: 动作冒险
+cover: assets/img/test/网站主站.png
+\`\`\`
 
 ---
 

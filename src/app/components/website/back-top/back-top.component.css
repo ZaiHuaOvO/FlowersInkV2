@@ -15,7 +15,19 @@
 /* 移动端没有右侧侧边栏，回到桌面那套 96px 留白没有意义，改贴右下角 */
 @media (max-width: 768px) {
   .back-top {
-    inset-inline-end: 16px;
+    inset-inline-end: calc(16px + var(--fi-safe-right));
+    bottom: calc(16px + var(--fi-safe-bottom));
+  }
+
+  /* 移动端悬浮播放器是贴底播放条，回到顶部抬到播放条上方；桌面端回到顶部保持原位，悬浮播放器落在它左侧 */
+  .back-top--with-player {
+    inset-inline-end: calc(16px + var(--fi-safe-right));
+    bottom: calc(92px + var(--fi-safe-bottom));
+  }
+
+  /* 迷你态是右下角的 75px 圆角方块，回到顶部移到它左侧并保持同高同底对齐 */
+  .back-top--with-mini {
+    inset-inline-end: calc(103px + var(--fi-safe-right));
     bottom: calc(16px + var(--fi-safe-bottom));
   }
 }

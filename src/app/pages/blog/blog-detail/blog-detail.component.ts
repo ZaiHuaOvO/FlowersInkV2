@@ -1,9 +1,11 @@
 import { DatePipe, isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
+  ApplicationRef,
   Component,
   DestroyRef,
   ElementRef,
+  EnvironmentInjector,
   Inject,
   OnDestroy,
   OnInit,
@@ -44,6 +46,12 @@ import { NzPopoverModule } from 'ng-zorro-antd/popover';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { ensureMarkdownRuntimeLoaded } from '../../../shared/utils/markdown-runtime-loader.util';
 import { deriveWebpVariants } from '../../../shared/utils/image-url.util';
+import { MusicBlockMounter } from '../../../shared/music/music-block-mounter';
+import { prepareMusicMarkdown } from '../../../shared/music/music-block.util';
+import type { PreparedMusicMarkdown } from '../../../shared/music/music.model';
+import { WorkBlockMounter } from '../../../shared/work/work-block-mounter';
+import { prepareWorkMarkdown } from '../../../shared/work/work-block.util';
+import type { PreparedWorkMarkdown } from '../../../shared/work/work.model';
 import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
 import { FlCardDirective } from '../../../common_ui/fl_ui/fl-card/fl-card.directive';
 import { FlButtonComponent } from '../../../common_ui/fl_ui/fl-button/fl-button.component';
@@ -133,6 +141,12 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
   /** 正文落地后才给容器加淡入类，避免内容「啪」地跳出来 */
   detailRevealed = false;
   markdownContent: string = '';
+  /** 本文 Markdown 预处理后的音乐块清单，供 (ready) 时挂载真实播放器组件 */
+  private musicPrepared: PreparedMusicMarkdown = { markdown: '', entries: [] };
+  private readonly musicMounter: MusicBlockMounter;
+  /** 本文 Markdown 预处理后的作品展示块清单（书籍 / 影视 / 游戏） */
+  private workPrepared: PreparedWorkMarkdown = { markdown: '', entries: [] };
+  private readonly workMounter: WorkBlockMounter;
   anchors: Array<{
     children: Array<{ href: string; title: string }>;
     href: string;
@@ -248,9 +262,17 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
     private commentService: CommentService,
     private ideaService: IdeaService,
     private externalLink: ExternalLinkService,
+    appRef: ApplicationRef,
+    environmentInjector: EnvironmentInjector,
     destroyRef: DestroyRef,
   ) {
     this.destroyRef = destroyRef;
+    this.musicMounter = new MusicBlockMounter(appRef, environmentInjector);
+    this.workMounter = new WorkBlockMounter(appRef, environmentInjector);
+    this.destroyRef.onDestroy(() => {
+      this.musicMounter.destroy();
+      this.workMounter.destroy();
+    });
     this.window.bindIsMobile(this.destroyRef, (isMobile) => {
       this.isMobile = isMobile;
       this.hideWriteButton();
@@ -359,7 +381,13 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
         this.closePopover();
         this.closeLinkChoice();
         this.hideWriteButton();
-        this.markdownContent = this.data.content;
+        const prepared = prepareMusicMarkdown(this.data.content ?? '');
+        const workPrepared = prepareWorkMarkdown(prepared.markdown);
+        this.musicMounter.destroy();
+        this.workMounter.destroy();
+        this.musicPrepared = prepared;
+        this.workPrepared = workPrepared;
+        this.markdownContent = workPrepared.markdown;
         this.loading = false;
         this.detailRevealed = true;
         this.loadRelatedBlogs();
@@ -431,6 +459,9 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
       '#currentAnchor'
     ) as HTMLElement | null;
     if (container) {
+      // 先把 Markdown 音乐占位块与作品展示占位块挂成真实组件，再做图片预览、外链等 DOM 增强
+      this.musicMounter.mount(container, this.musicPrepared);
+      this.workMounter.mount(container, this.workPrepared);
       enhanceMarkdownComponents(container, {
         openImagePreview: (images, index) =>
           openMarkdownImagePreview(this.nzImageService, images, index),
@@ -569,10 +600,10 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
     ) as HTMLElement | null;
     if (!container) return;
 
-    // 推荐卡片的 logo 不参与正文图片的 webp 替换与点击放大
+    // 推荐卡片、音乐播放器与作品展示组件的图片不参与正文图片的 webp 替换与点击放大
     const imgElements: HTMLImageElement[] = Array.from(
       container.querySelectorAll<HTMLImageElement>('img')
-    ).filter((img) => !img.closest('.fi-md-card'));
+    ).filter((img) => !img.closest('.fi-md-card, .fi-music-slot, .fi-work-slot'));
     if (imgElements.length === 0) return;
 
     // 展示用 webp 变体（960px），缩放预览用 webp zoom 变体（1920px）。

@@ -1,0 +1,1193 @@
+/* ============================================================
+   fi-music-player.css
+   文章内专辑播放器 + 全站悬浮迷你播放器
+   ------------------------------------------------------------
+   共享视觉层：
+   - .fi-music-player 文章内 Listening Panel（由 Markdown 音乐块挂载）
+   - .fi-floating 全站悬浮播放器（收起态播放条 / 展开态面板）
+   - flower-music-progress 提供 .fi-music-range 进度条
+
+   颜色、字号、字重、圆角、阴影、动效一律取 --fi-* token；
+   文章内播放器位于 #currentAnchor 内，图片与链接需要用更高权重
+   覆盖 markdown-zaihua.css 的正文 img / a 规则。
+   ============================================================ */
+
+/* ===== 占位与公共零件 ===== */
+
+.fi-music-slot {
+  display: block;
+}
+
+.fi-music-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fi-music-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--fi-surface-soft);
+  border: 1px solid var(--fi-border);
+  border-radius: var(--fi-radius-sm);
+  box-shadow: var(--fi-shadow-image);
+  user-select: none;
+}
+
+.fi-music-sleeve {
+  position: relative;
+  padding: var(--fi-space-2);
+  background: var(--fi-surface-soft);
+  border: 1px solid var(--fi-border);
+  border-radius: var(--fi-radius-md);
+  box-shadow: var(--fi-shadow-image);
+}
+
+.fi-music-title {
+  margin-top: 0;
+  font-size: var(--fi-font-size-3xl);
+  font-weight: var(--fi-font-weight-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--fi-text-heading);
+  overflow-wrap: anywhere;
+}
+
+.fi-music-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 2px var(--fi-space-2);
+  margin-top: var(--fi-space-2);
+  font-size: var(--fi-font-size-sm);
+  line-height: 1.5;
+  color: var(--fi-text-muted);
+}
+
+.fi-music-artist {
+  font-size: var(--fi-font-size-md);
+  font-weight: var(--fi-font-weight-medium);
+  color: var(--fi-text-body);
+  overflow-wrap: anywhere;
+}
+
+.fi-music-meta-sep {
+  color: var(--fi-text-muted);
+  opacity: 0.6;
+}
+
+.fi-music-album {
+  overflow-wrap: anywhere;
+}
+
+.fi-music-note {
+  margin-top: var(--fi-space-4);
+  padding: var(--fi-space-2) var(--fi-space-3);
+  border-radius: var(--fi-radius-sm);
+  background: color-mix(in srgb, var(--fi-primary) 6%, var(--fi-surface-soft));
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-sm);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* ===== 进度条 ===== */
+
+.fi-music-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fi-music-times {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fi-space-2);
+  font-size: var(--fi-font-size-xs);
+  line-height: var(--fi-line-height-tight);
+  color: var(--fi-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fi-music-time {
+  white-space: nowrap;
+}
+
+.fi-music-range {
+  --fi-music-progress: 0%;
+  --fi-music-buffered: 0%;
+
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.fi-music-range:focus-visible {
+  outline: 2px solid var(--fi-primary);
+  outline-offset: 2px;
+  border-radius: var(--fi-radius-pill);
+}
+
+.fi-music-range:disabled {
+  cursor: default;
+}
+
+.fi-music-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--fi-radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--fi-primary) 0 var(--fi-music-progress),
+    color-mix(in srgb, var(--fi-primary) 28%, var(--fi-border))
+      var(--fi-music-progress) var(--fi-music-buffered),
+    var(--fi-border) var(--fi-music-buffered) 100%
+  );
+}
+
+.fi-music-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--fi-surface);
+  border-radius: 50%;
+  background: var(--fi-primary);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--fi-text-heading) 22%, transparent);
+  appearance: none;
+  -webkit-appearance: none;
+  transition: transform var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-music-range:not(:disabled):hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.fi-music-range:not(:disabled):active::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+
+.fi-music-range:disabled::-webkit-slider-thumb {
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.fi-music-range::-moz-range-track {
+  height: 4px;
+  border-radius: var(--fi-radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--fi-primary) 0 var(--fi-music-progress),
+    color-mix(in srgb, var(--fi-primary) 28%, var(--fi-border))
+      var(--fi-music-progress) var(--fi-music-buffered),
+    var(--fi-border) var(--fi-music-buffered) 100%
+  );
+}
+
+.fi-music-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--fi-surface);
+  border-radius: 50%;
+  background: var(--fi-primary);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--fi-text-heading) 22%, transparent);
+}
+
+.fi-music-range:disabled::-moz-range-thumb {
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+/* ===== 按钮 ===== */
+
+.fi-music-round {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--fi-primary);
+  border-radius: 50%;
+  background: var(--fi-primary);
+  color: var(--fi-text-inverse);
+  font-size: var(--fi-font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--fi-motion-fast) var(--fi-ease-standard),
+    border-color var(--fi-motion-fast) var(--fi-ease-standard),
+    transform var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-music-round:hover {
+  background: var(--fi-primary-hover);
+  border-color: var(--fi-primary-hover);
+}
+
+.fi-music-round:active {
+  background: var(--fi-primary-active);
+  border-color: var(--fi-primary-active);
+  transform: scale(0.96);
+}
+
+.fi-music-round:focus-visible,
+.fi-music-iconbtn:focus-visible {
+  outline: 2px solid var(--fi-primary);
+  outline-offset: 2px;
+}
+
+.fi-music-round--lg {
+  width: 56px;
+  height: 56px;
+  font-size: var(--fi-font-size-2xl);
+}
+
+.fi-music-iconbtn {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--fi-motion-fast) var(--fi-ease-standard),
+    background-color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-music-iconbtn:hover {
+  color: var(--fi-primary);
+  background: color-mix(in srgb, var(--fi-primary) 8%, transparent);
+}
+
+.fi-music-iconbtn:active {
+  background: var(--fi-primary-outline);
+}
+
+.fi-music-iconbtn--close:hover {
+  color: var(--fi-danger);
+  background: var(--fi-danger-bg);
+}
+
+.fi-music-source {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--fi-control-height-lg);
+  padding: 0 var(--fi-space-2);
+  border-radius: var(--fi-radius-sm);
+  color: var(--fi-primary);
+  font-family: var(--fi-font-base);
+  font-size: var(--fi-font-size-sm);
+  font-weight: var(--fi-font-weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--fi-motion-fast) var(--fi-ease-standard),
+    background-color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-music-source:hover {
+  color: var(--fi-primary-hover);
+  background: color-mix(in srgb, var(--fi-primary) 8%, transparent);
+}
+
+.fi-music-source nz-icon {
+  font-size: var(--fi-font-size-xs);
+}
+
+.fi-music-source--primary {
+  min-height: var(--fi-control-height-lg);
+  padding: 0 var(--fi-space-5);
+  border: 1px solid var(--fi-primary);
+  border-radius: var(--fi-radius-pill);
+  background: var(--fi-primary);
+  color: var(--fi-text-inverse);
+  font-size: var(--fi-font-size-md);
+  font-weight: var(--fi-font-weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.fi-music-source--primary:hover {
+  background: var(--fi-primary-hover);
+  border-color: var(--fi-primary-hover);
+  color: var(--fi-text-inverse);
+}
+
+/* ===== 加载与错误 ===== */
+
+.fi-music-spinner {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: fi-music-spin 0.8s linear infinite;
+}
+
+@keyframes fi-music-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fi-music-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fi-space-2);
+  margin-top: var(--fi-space-3);
+  padding: var(--fi-space-2) var(--fi-space-3);
+  border: 1px solid color-mix(in srgb, var(--fi-danger) 30%, var(--fi-surface));
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-danger-bg);
+  color: var(--fi-text-body);
+  font-size: var(--fi-font-size-sm);
+  line-height: 1.6;
+  text-align: left;
+}
+
+.fi-music-error-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fi-danger);
+  font-size: var(--fi-font-size-md);
+}
+
+.fi-music-error-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fi-music-error-title {
+  font-weight: var(--fi-font-weight-semibold);
+  color: color-mix(in srgb, var(--fi-danger) 45%, var(--fi-text-heading));
+}
+
+.fi-music-error-text {
+  color: var(--fi-text-body);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   文章内专辑播放器（Listening Panel）
+   ============================================================ */
+
+.fi-music-player {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fi-space-4);
+  width: min(100%, 380px);
+  margin: var(--fi-space-6) auto;
+  padding: var(--fi-space-6) var(--fi-space-5);
+  background: var(--fi-surface);
+  border: 1px solid var(--fi-border);
+  border-radius: var(--fi-radius-lg);
+  box-shadow: var(--fi-shadow-soft);
+  color: var(--fi-text-body);
+  font-family: var(--fi-font-base);
+  line-height: var(--fi-line-height-normal);
+  text-align: left;
+  transition:
+    border-color var(--fi-motion-normal) var(--fi-ease-standard),
+    box-shadow var(--fi-motion-normal) var(--fi-ease-standard);
+}
+
+.fi-music-player--active {
+  border-color: color-mix(in srgb, var(--fi-primary) 34%, var(--fi-border));
+}
+
+#currentAnchor > .fi-music-slot:first-child .fi-music-player {
+  margin-top: 0;
+}
+
+#currentAnchor > .fi-music-slot:last-child .fi-music-player {
+  margin-bottom: 0;
+}
+
+.fi-music-player .fi-music-sleeve {
+  width: min(100%, 276px);
+  margin-inline: auto;
+}
+
+#currentAnchor .fi-music-player .fi-music-cover {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 1px solid var(--fi-border);
+  border-radius: var(--fi-radius-sm);
+  box-shadow: var(--fi-shadow-image);
+}
+
+.fi-music-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 304px;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.fi-music-note,
+.fi-music-error {
+  text-align: left;
+}
+
+.fi-music-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  min-width: 0;
+  padding-top: var(--fi-space-2);
+}
+
+.fi-music-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--fi-space-2) var(--fi-space-3);
+}
+
+.fi-music-player .fi-music-source {
+  margin-inline-start: 0;
+}
+
+.fi-music-player .fi-music-source--primary {
+  margin-inline-start: 0;
+}
+
+#currentAnchor .fi-music-player a.fi-music-source {
+  color: var(--fi-primary);
+  border-bottom: 0;
+  text-decoration: none;
+  font-weight: var(--fi-font-weight-medium);
+}
+
+#currentAnchor .fi-music-player a.fi-music-source:hover {
+  color: var(--fi-primary-hover);
+}
+
+#currentAnchor .fi-music-player a.fi-music-source--primary {
+  color: var(--fi-text-inverse);
+  font-weight: var(--fi-font-weight-semibold);
+}
+
+#currentAnchor .fi-music-player a.fi-music-source--primary:hover {
+  color: var(--fi-text-inverse);
+}
+
+.fi-music-player--error {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--fi-space-3);
+  margin: var(--fi-space-6) auto;
+  padding: var(--fi-space-4);
+  background: var(--fi-danger-bg);
+  border: 1px solid color-mix(in srgb, var(--fi-danger) 30%, var(--fi-surface));
+  border-radius: var(--fi-radius-md);
+  box-shadow: none;
+  text-align: left;
+}
+
+.fi-music-player--error .fi-music-error-icon {
+  margin-top: 3px;
+  font-size: var(--fi-font-size-lg);
+}
+
+.fi-music-player--error .fi-music-error-title {
+  font-size: var(--fi-font-size-md);
+  line-height: 1.5;
+}
+
+.fi-music-player--error .fi-music-error-text {
+  font-size: var(--fi-font-size-sm);
+  line-height: 1.7;
+}
+
+/* ============================================================
+   全站悬浮迷你播放器
+   ============================================================ */
+
+/* 桌面端默认位置：落在回到顶部（右侧 96px、宽 75px、底部 48px）的左边，并与它垂直居中对齐。
+   窄屏放不下时由组件切到 --above：整个播放器移到回到顶部上方，避免遮挡正文列。 */
+.fi-floating {
+  --fi-floating-bar-w: 340px;
+  --fi-floating-width-expanded: 380px;
+  --fi-floating-gutter: var(--fi-space-8);
+  --fi-floating-bar-full-w: min(
+    var(--fi-floating-bar-w),
+    calc(100vw - var(--fi-floating-gutter))
+  );
+  --fi-floating-panel-w: min(
+    var(--fi-floating-width-expanded),
+    calc(100vw - var(--fi-floating-gutter))
+  );
+  --fi-floating-right: calc(96px + 75px + var(--fi-space-4) + var(--fi-safe-right));
+  --fi-floating-bottom: calc(48px + var(--fi-space-1) + var(--fi-safe-bottom));
+  --fi-floating-mini-right: var(--fi-floating-right);
+  --fi-floating-mini-bottom: calc(48px + var(--fi-safe-bottom));
+  --fi-floating-panel-height: 503px;
+
+  position: fixed;
+  right: var(--fi-floating-right);
+  bottom: var(--fi-floating-bottom);
+  z-index: var(--fi-z-float);
+  width: var(--fi-floating-bar-full-w);
+  height: 68px;
+  color: var(--fi-text);
+  font-family: var(--fi-font-base);
+  line-height: var(--fi-line-height-normal);
+  animation: fi-music-float-in var(--fi-motion-normal) var(--fi-ease-standard);
+  transition:
+    width var(--fi-motion-slow) var(--fi-ease-drawer),
+    height var(--fi-motion-slow) var(--fi-ease-drawer),
+    right var(--fi-motion-slow) var(--fi-ease-drawer),
+    bottom var(--fi-motion-slow) var(--fi-ease-drawer),
+    left var(--fi-motion-slow) var(--fi-ease-drawer);
+}
+
+/* 自动收起后的迷你态：75px 圆角方块，与回到顶部同高同底、左侧留 16px */
+.fi-floating--mini {
+  width: 75px;
+  height: 75px;
+  right: var(--fi-floating-mini-right);
+  bottom: var(--fi-floating-mini-bottom);
+}
+
+.fi-floating--expanded {
+  width: var(--fi-floating-panel-w);
+  height: var(--fi-floating-panel-height);
+}
+
+/* 回到顶部上方：横条紧贴右边缘，迷你方块与回到顶部同右缘对齐 */
+.fi-floating--above {
+  --fi-floating-right: calc(var(--fi-space-3) + var(--fi-safe-right));
+  --fi-floating-bottom: calc(
+    48px + 75px + var(--fi-space-3) + var(--fi-safe-bottom)
+  );
+  --fi-floating-mini-right: calc(96px + var(--fi-safe-right));
+  --fi-floating-mini-bottom: calc(
+    48px + 75px + var(--fi-space-3) + var(--fi-safe-bottom)
+  );
+}
+
+.fi-floating--dragged {
+  right: auto;
+  bottom: auto;
+}
+
+.fi-floating--dragging {
+  transition: none;
+}
+
+@keyframes fi-music-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 三态共用一个连续形变的外壳：外壳负责背景、描边、圆角、阴影以及宽高位移过渡，
+   内部三层重叠在同一个盒子里，收放时通过位移/遮罩/延后显隐交接，而不是各自消失再出现 */
+.fi-floating__surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--fi-bg-elevated);
+  border-radius: var(--fi-radius-lg);
+  box-shadow: var(--fi-shadow);
+  transition: box-shadow var(--fi-motion-normal) var(--fi-ease-standard);
+}
+
+.fi-floating__surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 1px solid var(--fi-border-strong);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.fi-floating--expanded .fi-floating__surface {
+  box-shadow: var(--fi-shadow-hover);
+}
+
+/* 三态常驻 DOM，通过状态类与 inert + aria-hidden 控制交互与读屏 */
+.fi-floating__bar-wrap,
+.fi-floating__mini-wrap,
+.fi-floating__panel-wrap {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* 横条层：贴在底边且始终盖满外壳宽度（完整面板展开时先盖在面板上方，
+   展开时淡出、收起时淡入并压住下沉的面板底边，像抽屉从横条里拉出/收回）；
+   收成方块时外壳左缘右移，封面随之滑进右下角方块，其余信息与按钮先淡出 */
+.fi-floating__bar-wrap {
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: max(100%, var(--fi-floating-bar-full-w));
+  height: 68px;
+  background: var(--fi-bg-elevated);
+  opacity: 0;
+  transition: opacity var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating:not(.fi-floating--expanded) .fi-floating__bar-wrap {
+  opacity: 1;
+  transition: opacity var(--fi-motion-fast) var(--fi-ease-standard) var(--fi-motion-normal);
+}
+
+.fi-floating:not(.fi-floating--mini):not(.fi-floating--expanded) .fi-floating__bar-wrap {
+  pointer-events: auto;
+}
+
+.fi-floating__info,
+.fi-floating__bar .fi-music-round,
+.fi-floating__bar .fi-music-iconbtn {
+  opacity: 1;
+  transition: opacity var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating--mini .fi-floating__info,
+.fi-floating--mini .fi-floating__bar .fi-music-round,
+.fi-floating--mini .fi-floating__bar .fi-music-iconbtn {
+  opacity: 0;
+  transition: opacity var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+/* 迷你方块层：贴着外壳右下角，收成方块时等外壳快缩到位再淡化浮现，
+   缩放绕中心进行，与下方横条封面同图叠合，不出现两张封面对位；
+   展开成横条时先快速淡出缩小，让位给同一位置下的横条封面 */
+.fi-floating__mini-wrap {
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 75px;
+  height: 75px;
+  opacity: 0;
+  transform: scale(0.8);
+  transform-origin: center;
+  transition:
+    opacity var(--fi-motion-fast) var(--fi-ease-standard),
+    transform var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating--mini .fi-floating__mini-wrap {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity var(--fi-motion-fast) var(--fi-ease-standard) calc(var(--fi-motion-fast) * 1.25),
+    transform var(--fi-motion-fast) var(--fi-ease-standard) calc(var(--fi-motion-fast) * 1.25);
+}
+
+/* 完整面板层：顶部对齐外壳顶边，外壳向上长高时内容随顶边升起；
+   常驻底层——横条态被不透明横条整块盖住，迷你态上方露出的 7px 也落在
+   面板顶部 8px 内边距里，不露内容；收起时内容随外壳下沉并被底边裁切 */
+.fi-floating__panel-wrap {
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--fi-floating-panel-w);
+  background: var(--fi-bg-elevated);
+}
+
+.fi-floating--expanded .fi-floating__panel-wrap {
+  pointer-events: auto;
+}
+
+.fi-floating__bar-clip {
+  height: 100%;
+}
+
+.fi-floating__mini-clip {
+  width: 100%;
+  height: 100%;
+}
+
+.fi-floating__panel-clip {
+  width: 100%;
+}
+
+.fi-floating__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--fi-space-3);
+  height: 100%;
+  padding: var(--fi-space-2) var(--fi-space-2) var(--fi-space-2) var(--fi-space-3);
+}
+
+@media (min-width: 769px) {
+  .fi-floating__bar,
+  .fi-floating__head {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .fi-floating__bar {
+    user-select: none;
+  }
+
+  .fi-floating--dragging .fi-floating__bar,
+  .fi-floating--dragging .fi-floating__bar *,
+  .fi-floating--dragging .fi-floating__head,
+  .fi-floating--dragging .fi-floating__head * {
+    cursor: grabbing;
+  }
+}
+
+.fi-floating__cover {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+}
+
+.fi-floating--compact .fi-floating__bar {
+  gap: var(--fi-space-2);
+  padding: var(--fi-space-2) var(--fi-space-1) var(--fi-space-2) var(--fi-space-2);
+}
+
+.fi-floating--compact .fi-floating__cover {
+  width: 40px;
+  height: 40px;
+}
+
+.fi-floating--compact .fi-floating__bar .fi-floating__title {
+  font-size: var(--fi-font-size-sm);
+}
+
+.fi-floating--compact .fi-floating__bar .fi-music-round {
+  width: 40px;
+  height: 40px;
+  font-size: var(--fi-font-size-md);
+}
+
+.fi-floating--compact .fi-floating__bar .fi-music-iconbtn {
+  width: 36px;
+  height: 36px;
+}
+
+.fi-floating__info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fi-floating__title {
+  overflow: hidden;
+  color: var(--fi-text-heading);
+  font-size: var(--fi-font-size-md);
+  font-weight: var(--fi-font-weight-semibold);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-floating__sub {
+  overflow: hidden;
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-xs);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-floating__sub--error {
+  color: color-mix(in srgb, var(--fi-danger) 45%, var(--fi-text-heading));
+  font-weight: var(--fi-font-weight-medium);
+}
+
+/* 迷你态：75px 圆角方块，外圈描边显示播放进度，中间是封面 */
+.fi-floating__mini {
+  position: relative;
+  display: block;
+  width: 75px;
+  height: 75px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fi-radius-lg);
+  background: transparent;
+  color: var(--fi-text-muted);
+  cursor: pointer;
+}
+
+.fi-floating__mini:focus-visible {
+  outline: 2px solid var(--fi-primary);
+  outline-offset: -4px;
+}
+
+.fi-floating__mini-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fi-floating__mini-track {
+  stroke: color-mix(in srgb, var(--fi-border-strong) 72%, var(--fi-bg-elevated));
+}
+
+.fi-floating__mini-progress {
+  stroke: var(--fi-primary);
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset var(--fi-motion-normal) linear;
+}
+
+.fi-floating__mini:hover .fi-floating__mini-progress {
+  stroke: var(--fi-primary-hover);
+}
+
+.fi-floating__mini-cover {
+  position: absolute;
+  inset: 5px;
+  overflow: hidden;
+  border-radius: var(--fi-radius-md);
+  background: var(--fi-surface-soft);
+  pointer-events: none;
+}
+
+.fi-floating__mini-cover .fi-music-cover {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 悬停/键盘聚焦时的角落关闭浮窗（完整面板内已有独立关闭按钮） */
+.fi-floating__close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--fi-border-strong);
+  border-radius: 50%;
+  background: var(--fi-bg-elevated);
+  box-shadow: var(--fi-shadow-image);
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-sm);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.9);
+  transition:
+    opacity var(--fi-motion-fast) var(--fi-ease-standard),
+    transform var(--fi-motion-fast) var(--fi-ease-standard),
+    color var(--fi-motion-fast) var(--fi-ease-standard),
+    background-color var(--fi-motion-fast) var(--fi-ease-standard),
+    visibility var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating:not(.fi-floating--expanded):hover .fi-floating__close,
+.fi-floating:not(.fi-floating--expanded):has(:focus-visible) .fi-floating__close,
+.fi-floating__close:focus-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.fi-floating__close:hover {
+  border-color: var(--fi-danger);
+  background: var(--fi-danger-bg);
+  color: var(--fi-danger);
+}
+
+.fi-floating__close:focus-visible {
+  outline: 2px solid var(--fi-primary);
+  outline-offset: 2px;
+}
+
+.fi-floating--expanded .fi-floating__close {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 触屏没有悬停，横条与迷你态的关闭按钮常驻显示；窄屏兜底覆盖触控模拟环境 */
+@media (hover: none), (max-width: 768px) {
+  .fi-floating:not(.fi-floating--expanded) .fi-floating__close {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+.fi-floating__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  max-height: calc(100dvh - 48px - var(--fi-safe-top) - var(--fi-space-6) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--fi-space-2) var(--fi-space-4) var(--fi-space-4);
+}
+
+/* 播放器在回到顶部上方时，面板底部距视口更高，对应收一收最大高度 */
+.fi-floating--above .fi-floating__panel {
+  max-height: calc(
+    100dvh - 48px - 75px - var(--fi-space-3) - var(--fi-safe-bottom) - 48px - var(--fi-safe-top) - var(--fi-space-4)
+  );
+}
+
+.fi-floating__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--fi-space-2);
+  min-height: 44px;
+  margin: 0 calc(var(--fi-space-2) * -1) -4px;
+  padding: 0 var(--fi-space-2);
+  background: var(--fi-bg-elevated);
+}
+
+.fi-floating__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-right: calc(var(--fi-space-2) * -1);
+}
+
+.fi-floating__stage {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--fi-space-1);
+}
+
+.fi-music-sleeve--float {
+  width: 208px;
+  max-width: 100%;
+}
+
+.fi-floating__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+
+.fi-floating__title--full {
+  max-width: 100%;
+  overflow: visible;
+  font-size: var(--fi-font-size-2xl);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.fi-floating__artist {
+  color: var(--fi-text-body);
+  font-size: var(--fi-font-size-md);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fi-floating__album {
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fi-floating__panel .fi-music-error {
+  margin-top: 0;
+}
+
+.fi-floating__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--fi-space-2) var(--fi-space-3);
+  padding-top: var(--fi-space-1);
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .fi-music-player {
+    gap: var(--fi-space-4);
+    margin: var(--fi-space-5) auto;
+    padding: var(--fi-space-4);
+  }
+
+  .fi-music-player .fi-music-sleeve {
+    width: min(100%, 252px);
+  }
+
+  .fi-music-body {
+    max-width: 280px;
+  }
+
+  .fi-music-title {
+    font-size: var(--fi-font-size-2xl);
+  }
+
+  .fi-music-controls {
+    padding-top: var(--fi-space-3);
+  }
+
+  .fi-music-range {
+    height: 44px;
+  }
+
+  .fi-music-source--primary {
+    min-height: var(--fi-control-height-lg);
+  }
+
+  /* 移动端同样用 left + 显式 width 做连续形变（不能用 left/right 同时撑开，
+     否则 auto 无法参与 transition，横条收方块会直接跳变） */
+  .fi-floating {
+    --fi-floating-bar-full-w: calc(
+      100vw - var(--fi-space-3) - var(--fi-space-3) - var(--fi-safe-left) - var(--fi-safe-right)
+    );
+    --fi-floating-panel-w: 100%;
+
+    left: calc(var(--fi-space-3) + var(--fi-safe-left));
+    right: auto;
+    bottom: calc(var(--fi-space-3) + var(--fi-safe-bottom));
+    width: var(--fi-floating-bar-full-w);
+    height: 68px;
+  }
+
+  .fi-floating--expanded {
+    width: var(--fi-floating-bar-full-w);
+    height: var(--fi-floating-panel-height);
+  }
+
+  .fi-floating--mini {
+    left: calc(100% - 75px - var(--fi-space-4) - var(--fi-safe-right));
+    right: auto;
+    bottom: calc(var(--fi-space-4) + var(--fi-safe-bottom));
+    width: 75px;
+    height: 75px;
+  }
+
+  .fi-floating__bar {
+    gap: var(--fi-space-2);
+    padding: var(--fi-space-2) var(--fi-space-1) var(--fi-space-2) var(--fi-space-3);
+  }
+
+  .fi-floating__cover {
+    width: 44px;
+    height: 44px;
+  }
+
+  .fi-floating__info {
+    gap: 2px;
+  }
+
+  .fi-floating__panel {
+    max-height: calc(
+      100dvh - 48px - var(--fi-safe-top) - var(--fi-space-3) - var(--fi-safe-bottom)
+    );
+    padding: var(--fi-space-2) var(--fi-space-4) var(--fi-space-4);
+  }
+
+  .fi-music-sleeve--float {
+    width: 164px;
+  }
+
+  .fi-floating__title--full {
+    font-size: var(--fi-font-size-xl);
+  }
+}
+
+/* ===== 减少动态偏好 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .fi-music-spinner {
+    animation: none;
+    border-top-color: currentColor;
+    opacity: 0.7;
+  }
+
+  .fi-floating,
+  .fi-floating__surface,
+  .fi-floating__bar-wrap,
+  .fi-floating:not(.fi-floating--expanded) .fi-floating__bar-wrap,
+  .fi-floating__mini-wrap,
+  .fi-floating--mini .fi-floating__mini-wrap,
+  .fi-floating__panel-wrap,
+  .fi-floating__info,
+  .fi-floating--mini .fi-floating__info,
+  .fi-floating__bar .fi-music-round,
+  .fi-floating--mini .fi-floating__bar .fi-music-round,
+  .fi-floating__bar .fi-music-iconbtn,
+  .fi-floating--mini .fi-floating__bar .fi-music-iconbtn {
+    transition: none;
+    animation: none;
+  }
+
+  .fi-floating__mini-progress,
+  .fi-floating__close,
+  .fi-music-round,
+  .fi-music-iconbtn,
+  .fi-music-source,
+  .fi-music-range::-webkit-slider-thumb {
+    transition: none;
+  }
+}

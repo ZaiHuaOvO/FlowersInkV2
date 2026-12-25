@@ -1,0 +1,405 @@
+/* ============================================================
+   fi-work-showcase.css
+   博客正文作品展示组件（书籍 / 影视 movie·anime / 游戏）
+   ------------------------------------------------------------
+   由 Markdown 围栏（fi-book / fi-work / fi-game）预处理成占位 div 后，
+   通过 WorkBlockMounter 挂载真实组件，组件内部统一使用本文件样式。
+   颜色、字号、字重、圆角、阴影、间距、动效一律取 --fi-* token；
+   组件位于 #currentAnchor 内，图片需要更高权重覆盖
+   markdown-zaihua.css 的正文 img 规则。
+   ============================================================ */
+
+/* ===== 占位与宿主 ===== */
+
+.fi-work-slot {
+  display: block;
+}
+
+.fi-work-showcase-host {
+  display: block;
+}
+
+/* ===== 错误提示 ===== */
+
+.fi-work-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fi-space-3);
+  margin: var(--fi-space-6) 0;
+  padding: var(--fi-space-4);
+  border: 1px solid color-mix(in srgb, var(--fi-danger) 30%, var(--fi-surface));
+  border-radius: var(--fi-radius-md);
+  background: var(--fi-danger-bg);
+  color: var(--fi-text-body);
+  font-family: var(--fi-font-base);
+  line-height: var(--fi-line-height-normal);
+  text-align: left;
+}
+
+.fi-work-error-icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--fi-danger);
+  font-size: var(--fi-font-size-lg);
+}
+
+.fi-work-error-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fi-work-error-title {
+  font-size: var(--fi-font-size-md);
+  font-weight: var(--fi-font-weight-semibold);
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--fi-danger) 45%, var(--fi-text-heading));
+}
+
+.fi-work-error-text {
+  font-size: var(--fi-font-size-sm);
+  line-height: 1.7;
+  color: var(--fi-text-body);
+  overflow-wrap: anywhere;
+}
+
+/* ===== 作品展示主体（横向编辑式构图） ===== */
+
+.fi-work-showcase {
+  --fi-work-media-h: 252px;
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--fi-space-5);
+  box-sizing: border-box;
+  width: 100%;
+  margin: var(--fi-space-6) 0;
+  padding: var(--fi-space-4);
+  border: 1px solid var(--fi-border);
+  border-radius: var(--fi-radius-lg);
+  background: var(--fi-surface);
+  box-shadow: var(--fi-shadow-soft);
+  color: var(--fi-text-body);
+  font-family: var(--fi-font-base);
+  font-size: var(--fi-font-size-md);
+  line-height: var(--fi-line-height-normal);
+  text-align: left;
+  transition:
+    border-color var(--fi-motion-normal) var(--fi-ease-standard),
+    box-shadow var(--fi-motion-normal) var(--fi-ease-standard);
+}
+
+.fi-work-showcase:hover {
+  border-color: var(--fi-border-strong);
+}
+
+.fi-work-showcase--landscape {
+  --fi-work-media-h: 180px;
+}
+
+/* 位于正文首尾时不再叠加额外外边距，和音乐播放器保持一致 */
+#currentAnchor > .fi-work-slot:first-child .fi-work-showcase,
+#currentAnchor > .fi-work-slot:first-child .fi-work-error {
+  margin-top: 0;
+}
+
+#currentAnchor > .fi-work-slot:last-child .fi-work-showcase,
+#currentAnchor > .fi-work-slot:last-child .fi-work-error {
+  margin-bottom: 0;
+}
+
+/* ===== 媒体区 ===== */
+
+.fi-work-media {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.fi-work-media-frame {
+  position: relative;
+  width: auto;
+  max-width: 100%;
+  height: var(--fi-work-media-h);
+  aspect-ratio: var(--fi-work-ratio, 0.666667);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--fi-border);
+  border-radius: var(--fi-radius-md);
+  background: transparent;
+  box-shadow: var(--fi-shadow-image);
+}
+
+.fi-work-cover-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.fi-work-cover-button:focus-visible {
+  outline: 2px solid var(--fi-primary);
+  outline-offset: -3px;
+}
+
+.fi-work-showcase .fi-work-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#currentAnchor .fi-work-showcase .fi-work-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.fi-work-cover-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fi-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--fi-space-3);
+  background: color-mix(in srgb, var(--fi-primary) 6%, var(--fi-surface-soft));
+  color: var(--fi-text-muted);
+  text-align: center;
+}
+
+.fi-work-cover-initial {
+  color: var(--fi-primary);
+  font-size: var(--fi-font-size-3xl);
+  font-weight: var(--fi-font-weight-semibold);
+  line-height: 1;
+}
+
+.fi-work-cover-fallback {
+  font-size: var(--fi-font-size-xs);
+  line-height: 1.4;
+}
+
+/* ===== 信息区 ===== */
+
+.fi-work-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--fi-space-2);
+  min-width: 0;
+}
+
+.fi-work-showcase--solo .fi-work-body {
+  justify-content: center;
+}
+
+.fi-work-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fi-space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.fi-work-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--fi-space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.fi-work-badge {
+  flex: none;
+}
+
+.fi-work-title {
+  margin: 0;
+  color: var(--fi-text-heading);
+  font-size: var(--fi-font-size-2xl);
+  font-weight: var(--fi-font-weight-semibold);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.fi-work-subtitle {
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-sm);
+  font-style: italic;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fi-work-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--fi-space-2);
+  margin-top: var(--fi-space-1);
+  color: var(--fi-text-body);
+  font-size: var(--fi-font-size-lg);
+  font-weight: var(--fi-font-weight-medium);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fi-work-primary-label {
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-xs);
+  font-weight: var(--fi-font-weight-regular);
+  letter-spacing: 0.04em;
+}
+
+.fi-work-primary-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fi-work-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fi-space-1) var(--fi-space-4);
+  margin: 0;
+  padding: 0;
+}
+
+/* markdown-zaihua.css 的 #currentAnchor dl 带 ID 权重，会把上面这行外边距顶掉 */
+#currentAnchor .fi-work-showcase .fi-work-meta {
+  margin: 0;
+}
+
+.fi-work-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--fi-space-2);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.fi-work-meta-label {
+  flex: none;
+  margin: 0;
+  color: var(--fi-text-muted);
+  font-size: var(--fi-font-size-xs);
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+}
+
+.fi-work-meta-value {
+  min-width: 0;
+  margin: 0;
+  color: var(--fi-text-body);
+  font-size: var(--fi-font-size-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ===== 纵向堆叠（手机宽度或右侧文字超高的兜底） ===== */
+
+.fi-work-showcase--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--fi-space-3);
+}
+
+.fi-work-showcase--stacked .fi-work-media-frame {
+  width: min(calc(var(--fi-work-media-h) * var(--fi-work-ratio, 0.666667)), 100%);
+  height: auto;
+}
+
+.fi-work-showcase--stacked .fi-work-body {
+  justify-content: flex-start;
+}
+
+/* ===== 响应式 ===== */
+
+@media (max-width: 768px) {
+  .fi-work-showcase {
+    gap: var(--fi-space-4);
+    margin: var(--fi-space-5) 0;
+    padding: var(--fi-space-3);
+  }
+
+  .fi-work-title {
+    font-size: var(--fi-font-size-xl);
+  }
+
+  .fi-work-primary {
+    font-size: var(--fi-font-size-md);
+  }
+
+  .fi-work-error {
+    margin: var(--fi-space-5) 0;
+    padding: var(--fi-space-3);
+  }
+}
+
+@media (max-width: 640px) {
+  .fi-work-showcase {
+    --fi-work-media-h: 220px;
+
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--fi-space-3);
+  }
+
+  .fi-work-showcase--landscape {
+    --fi-work-media-h: 170px;
+  }
+
+  .fi-work-showcase .fi-work-media-frame {
+    width: min(calc(var(--fi-work-media-h) * var(--fi-work-ratio, 0.666667)), 100%);
+    height: auto;
+  }
+
+  .fi-work-showcase .fi-work-body {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .fi-work-meta {
+    gap: var(--fi-space-1) var(--fi-space-3);
+  }
+}
+
+/* ===== 减少动态偏好 ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-work-showcase,
+  .fi-work-cover-button {
+    transition: none;
+  }
+}

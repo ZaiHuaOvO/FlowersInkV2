@@ -340,6 +340,8 @@
   /* 整页主题揭示：比常规慢一档，圆形展开才有从容感 */
   --fi-motion-reveal: 0.52s;
   --fi-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 尺寸连续形变（悬浮播放器三态、展开/收起抽屉）：中段更匀速，避免大幅变形瞬间跳完 */
+  --fi-ease-drawer: cubic-bezier(0.4, 0, 0.2, 1);
   /* hover 抬升行程：通用 -1px（导航/按钮/子菜单），卡片 -2px，表情格子 -4px。
      改 --fi-motion-lift 为 0px 可一键关掉全站通用抬升。 */
   --fi-motion-lift: -1px;

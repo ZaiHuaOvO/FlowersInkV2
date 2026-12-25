@@ -22,8 +22,9 @@ import type {
 const BLOCK_SELECTOR =
   'p,li,h1,h2,h3,h4,h5,h6,td,th,blockquote,figcaption,dt,dd';
 
-/** 不参与批注的内容：代码块、代码块工具条、标题锚点 */
-const SKIP_SELECTOR = 'pre,.markdown-clipboard-toolbar,.heading-anchor';
+/** 不参与批注的内容：代码块、代码块工具条、标题锚点、音乐播放器、作品展示 */
+const SKIP_SELECTOR =
+  'pre,.markdown-clipboard-toolbar,.heading-anchor,.fi-music-slot,flower-music-player,.fi-work-slot,.fi-work-slot *';
 
 /** 块与块之间在轴上的分隔符，占 1 个字符 */
 const RUN_SEPARATOR = '\n';

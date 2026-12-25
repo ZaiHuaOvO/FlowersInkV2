@@ -1,8 +1,11 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
+  ApplicationRef,
   Component,
+  DestroyRef,
   ElementRef,
+  EnvironmentInjector,
   Inject,
   OnDestroy,
   PLATFORM_ID,
@@ -59,6 +62,10 @@ import {
   enhanceMarkdownComponents,
   openMarkdownImagePreview,
 } from '../../shared/markdown-components/markdown-components';
+import { MusicBlockMounter } from '../../shared/music/music-block-mounter';
+import { prepareMusicMarkdown } from '../../shared/music/music-block.util';
+import { WorkBlockMounter } from '../../shared/work/work-block-mounter';
+import { prepareWorkMarkdown } from '../../shared/work/work-block.util';
 
 import {
   BubbleIn,
@@ -190,7 +197,11 @@ export class DesignComponent implements AfterViewInit, OnDestroy {
   readonly motionLifts = MOTION_LIFTS;
   readonly breakpoints = BREAKPOINTS;
   readonly textClasses = TEXT_CLASSES;
-  readonly markdownSample = MARKDOWN_SAMPLE;
+  /** 正文示例里的 music-player 块先换成占位 div，markdown 就绪后再挂真实组件 */
+  private readonly musicPrepared = prepareMusicMarkdown(MARKDOWN_SAMPLE);
+  /** 作品展示围栏（fi-book / fi-work / fi-game）同样先换成占位 div */
+  private readonly workPrepared = prepareWorkMarkdown(this.musicPrepared.markdown);
+  readonly markdownSample = this.workPrepared.markdown;
 
   /** 明暗对照区：容器用 data-fi-preview-theme 强制成对应主题，与整页当前主题无关 */
   readonly themePreviews = [
@@ -401,13 +412,24 @@ export class DesignComponent implements AfterViewInit, OnDestroy {
   private readonly message = inject(NzMessageService);
   private readonly themeService = inject(ThemeService);
   private readonly nzImageService = inject(NzImageService);
+  private readonly musicMounter = new MusicBlockMounter(
+    inject(ApplicationRef),
+    inject(EnvironmentInjector),
+  );
+  private readonly workMounter = new WorkBlockMounter(
+    inject(ApplicationRef),
+    inject(EnvironmentInjector),
+  );
+  private readonly destroyRef = inject(DestroyRef);
 
-  /** markdown 就绪后套用公共组件增强：推荐卡片、堆叠图片、模糊剧透、照片说明 */
+  /** markdown 就绪后套用公共组件增强：音乐播放器、作品展示、推荐卡片、堆叠图片、模糊剧透、照片说明 */
   onMarkdownReady(): void {
     const container = this.host.nativeElement.querySelector(
       '#currentAnchor'
     ) as HTMLElement | null;
     if (!container) return;
+    this.musicMounter.mount(container, this.musicPrepared);
+    this.workMounter.mount(container, this.workPrepared);
     enhanceMarkdownComponents(container, {
       openImagePreview: (images, index) =>
         openMarkdownImagePreview(this.nzImageService, images, index),
@@ -426,6 +448,10 @@ export class DesignComponent implements AfterViewInit, OnDestroy {
   }
 
   constructor(@Inject(PLATFORM_ID) private readonly platformId: object) {
+    this.destroyRef.onDestroy(() => {
+      this.musicMounter.destroy();
+      this.workMounter.destroy();
+    });
     // 主题切换后重新读取 token 值：本页展示的色值必须始终是当前主题的真实值
     effect(() => {
       this.themeService.theme();

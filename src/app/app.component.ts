@@ -8,6 +8,7 @@ import { FooterComponent } from './components/website/footer/footer.component';
 import { NzConfigService } from 'ng-zorro-antd/core/config';
 import { BackTopComponent } from './components/website/back-top/back-top.component';
 import { BookmarkPromptComponent } from './components/website/bookmark-prompt/bookmark-prompt.component';
+import { MusicPlayerHostComponent } from './components/music/music-player-host/music-player-host.component';
 import { RoutePrefetchService } from './services/route-prefetch.service';
 import { VisitorTrackingService } from './services/visitor-tracking.service';
 import { ExternalLinkService } from './services/external-link.service';
@@ -24,6 +25,7 @@ import { getSafeTopInset } from './shared/utils/safe-area.util';
     FooterComponent,
     BackTopComponent,
     BookmarkPromptComponent,
+    MusicPlayerHostComponent,
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
