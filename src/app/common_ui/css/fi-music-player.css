@@ -770,7 +770,8 @@
 }
 
 /* 展开按钮占满横条右端 75px（与收起前的迷你方块足迹重合）：
-   从迷你点击展开后指针无需移动仍落在按钮上，再点一次即可打开完整面板 */
+   从迷你点击展开后指针无需移动仍落在按钮上，再点一次即可打开完整面板。
+   可点击区域保持整块，视觉 hover 只做 44px 圆形，与左侧播放按钮同尺寸 */
 .fi-floating__expand {
   position: absolute;
   top: 0;
@@ -783,7 +784,7 @@
   height: 100%;
   padding: 0;
   border: 0;
-  border-radius: 0 var(--fi-radius-lg) var(--fi-radius-lg) 0;
+  border-radius: 0;
   background: transparent;
   color: var(--fi-text-muted);
   font-size: var(--fi-font-size-lg);
@@ -791,22 +792,49 @@
   cursor: pointer;
   transition:
     color var(--fi-motion-fast) var(--fi-ease-standard),
-    background-color var(--fi-motion-fast) var(--fi-ease-standard),
     opacity var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating__expand::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  transition:
+    background-color var(--fi-motion-fast) var(--fi-ease-standard),
+    transform var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.fi-floating__expand > span {
+  position: relative;
+  z-index: 1;
 }
 
 .fi-floating__expand:hover {
   color: var(--fi-primary);
+}
+
+.fi-floating__expand:hover::before {
   background: color-mix(in srgb, var(--fi-primary) 8%, transparent);
 }
 
-.fi-floating__expand:active {
+.fi-floating__expand:active::before {
   background: var(--fi-primary-outline);
+  transform: translate(-50%, -50%) scale(0.96);
 }
 
 .fi-floating__expand:focus-visible {
+  outline: none;
+}
+
+.fi-floating__expand:focus-visible::before {
   outline: 2px solid var(--fi-primary);
-  outline-offset: -4px;
+  outline-offset: 2px;
 }
 
 @media (min-width: 769px) {
@@ -871,7 +899,6 @@
 .fi-floating--expand-left .fi-floating__expand {
   right: auto;
   left: 0;
-  border-radius: var(--fi-radius-lg) 0 0 var(--fi-radius-lg);
 }
 
 .fi-floating__info {
@@ -1305,6 +1332,7 @@
   .fi-floating__mini,
   .fi-floating__surface::after,
   .fi-floating__mini-track,
+  .fi-floating__expand::before,
   .fi-floating__mini-progress,
   .fi-floating__close,
   .fi-music-round,
