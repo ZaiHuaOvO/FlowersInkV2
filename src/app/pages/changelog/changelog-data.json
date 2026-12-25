@@ -5,8 +5,26 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 537,
+  "total": 539,
   "records": [
+    {
+      "uid": "64489ab",
+      "type": "feat",
+      "date": "2026-12-25",
+      "desc": "正文新增音乐播放器与全站悬浮播放器，支持三态切换与跨页续播",
+      "important": true,
+      "repo": "site",
+      "sha": "64489abdbfca2937719d9efb80dd5ab3373f08d7"
+    },
+    {
+      "uid": "64489ab",
+      "type": "feat",
+      "date": "2026-12-25",
+      "desc": "正文新增书籍、电影、动漫与游戏作品卡片，封面按原比例自适应",
+      "important": true,
+      "repo": "site",
+      "sha": "64489abdbfca2937719d9efb80dd5ab3373f08d7"
+    },
     {
       "uid": "3397bfe",
       "type": "chore",
