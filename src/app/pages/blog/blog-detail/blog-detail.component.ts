@@ -416,7 +416,7 @@ export class BlogDetailComponent implements OnInit, AfterViewInit, OnDestroy {
       next: (res: any) => {
         const raw = res?.data;
         // 兼容两种后端返回格式: { data: { data: [...] } } 或 { data: [...] }
-        this.relatedBlogs = (Array.isArray(raw) ? raw : raw?.data ?? []).slice(0, 4);
+        this.relatedBlogs = (Array.isArray(raw) ? raw : raw?.data ?? []).slice(0, 3);
         this.relatedLoading = false;
       },
       error: () => {

@@ -23,7 +23,7 @@ import {
 
 export const API_ORIGIN = 'https://api.flowersink.com';
 export const FRIEND_LINK_LIMIT = 8;
-const RELATED_BLOG_LIMIT = 5;
+const RELATED_BLOG_LIMIT = 3;
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -111,15 +111,44 @@ export function pickRelatedBlogs(blogs, blog, limit = RELATED_BLOG_LIMIT) {
     return [];
   }
   const tagSet = new Set(tags);
-  return (blogs ?? [])
+  const pool = (blogs ?? [])
     .filter(
       (item) =>
-        item &&
-        item.id !== blog.id &&
-        parseBlogTags(item).some((tag) => tagSet.has(tag)),
+        item && parseBlogTags(item).some((tag) => tagSet.has(tag)),
     )
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, limit);
+    .sort(
+      (a, b) =>
+        new Date(b.date).getTime() - new Date(a.date).getTime() ||
+        Number(b.id) - Number(a.id),
+    );
+  const fallback = () => pool.filter((item) => item.id !== blog.id).slice(0, limit);
+
+  // 同标签文章不足 4 篇时保持原逻辑，不强行凑三篇
+  if (pool.length < 4) {
+    return fallback();
+  }
+
+  const currentIndex = pool.findIndex((item) => item.id === blog.id);
+  if (currentIndex === -1) {
+    return fallback();
+  }
+
+  // pool 按发布时间倒序，index 越小发布越晚，两侧都按距当前由近到远排列
+  const newer = pool.slice(0, currentIndex).reverse();
+  const older = pool.slice(currentIndex + 1);
+
+  // 后发两篇 + 前发一篇；某一侧不够时从另一侧最近的文章补足
+  const picked = [...newer.slice(0, 2), ...older.slice(0, 1)];
+  if (picked.length < 3) {
+    const rest = [...newer.slice(2), ...older.slice(1)];
+    picked.push(...rest.slice(0, 3 - picked.length));
+  }
+
+  return picked.sort(
+    (a, b) =>
+      new Date(b.date).getTime() - new Date(a.date).getTime() ||
+      Number(b.id) - Number(a.id),
+  ).slice(0, limit);
 }
 
 function renderRelatedBlogs(relatedBlogs) {
