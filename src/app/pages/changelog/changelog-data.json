@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 547,
+  "total": 548,
   "records": [
+    {
+      "uid": "7de1ca6",
+      "type": "style",
+      "date": "2026-12-28",
+      "desc": "音乐缓冲条改为跟随播放位置平滑前进，不再一开始就跳到中段",
+      "important": false,
+      "repo": "site",
+      "sha": "7de1ca6053f24a71adb3630314401057fe8fd19a"
+    },
     {
       "uid": "6e6d072",
       "type": "style",
