@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 544,
+  "total": 545,
   "records": [
+    {
+      "uid": "210cf84",
+      "type": "fix",
+      "date": "2026-12-28",
+      "desc": "修复音乐播放器播完拖回起点后再播时进度滑块卡在起点的问题",
+      "important": false,
+      "repo": "site",
+      "sha": "210cf84d3b4cd9aec88438aeace8978cfd2b0267"
+    },
     {
       "uid": "393b083",
       "type": "feat",
