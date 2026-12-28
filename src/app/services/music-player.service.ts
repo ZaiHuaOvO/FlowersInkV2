@@ -8,6 +8,8 @@ import {
   musicPercent,
 } from '../shared/music/music-block.util';
 
+const DEFAULT_VOLUME = 0.7;
+
 /**
  * 全站唯一音乐播放状态源。
  *
@@ -72,6 +74,7 @@ export class MusicPlayerService {
     this.detachAudio();
     this.audio = audio;
     audio.preload = 'none';
+    audio.volume = DEFAULT_VOLUME;
 
     const listen = <K extends keyof HTMLMediaElementEventMap>(
       type: K,
