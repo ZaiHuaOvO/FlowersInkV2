@@ -8,7 +8,7 @@ import {
   musicPercent,
 } from '../shared/music/music-block.util';
 
-const DEFAULT_VOLUME = 0.7;
+const DEFAULT_VOLUME = 0.5;
 
 /**
  * 全站唯一音乐播放状态源。
