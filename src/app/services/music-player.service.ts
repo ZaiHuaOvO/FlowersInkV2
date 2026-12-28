@@ -9,6 +9,8 @@ import {
 } from '../shared/music/music-block.util';
 
 const DEFAULT_VOLUME = 0.5;
+/** 缓冲条最多领先播放位置这么一小段，避免浏览器预读的大段缓冲让进度条突然跳远 */
+const BUFFER_LOOKAHEAD_RATIO = 0.05;
 
 /**
  * 全站唯一音乐播放状态源。
@@ -49,9 +51,14 @@ export class MusicPlayerService {
   readonly progressPercent = computed(() =>
     musicPercent(this.currentTimeState(), this.durationState()),
   );
-  readonly bufferedPercent = computed(() =>
-    musicPercent(this.bufferedState(), this.durationState()),
-  );
+  readonly bufferedPercent = computed(() => {
+    const duration = this.durationState();
+    const visibleEnd = Math.min(
+      this.bufferedState(),
+      this.currentTimeState() + duration * BUFFER_LOOKAHEAD_RATIO,
+    );
+    return musicPercent(visibleEnd, duration);
+  });
   readonly canSeek = computed(() => {
     const status = this.statusState();
     return (
