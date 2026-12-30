@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 548,
+  "total": 549,
   "records": [
+    {
+      "uid": "820c2a0",
+      "type": "feat",
+      "date": "2026-12-30",
+      "desc": "友圈页新增「再花还爱看什么」低调入口，可前往再花的订阅",
+      "important": false,
+      "repo": "site",
+      "sha": "820c2a04dc60fcad3040b2e2e35f0d8dabbbacbf"
+    },
     {
       "uid": "7de1ca6",
       "type": "style",
