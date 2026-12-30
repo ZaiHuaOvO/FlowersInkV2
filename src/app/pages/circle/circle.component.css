@@ -33,11 +33,49 @@
     font-size: var(--fi-font-size-xs);
 }
 
-.circle-meta-count {
+.circle-meta-side {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fi-space-2);
     margin-left: auto;
+    white-space: nowrap;
+}
+
+.circle-meta-count {
     font-size: var(--fi-font-size-xs);
     color: var(--fi-text-caption);
     white-space: nowrap;
+}
+
+.circle-meta-sep {
+    font-size: var(--fi-font-size-xs);
+    color: var(--fi-text-caption);
+    opacity: 0.6;
+}
+
+/* 去「再花的订阅」的入口：压低存在感，悬停才提亮 */
+.circle-meta-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fi-space-1);
+    font-size: var(--fi-font-size-xs);
+    color: var(--fi-text-caption);
+    text-decoration: none;
+    transition: color var(--fi-motion-fast) var(--fi-ease-standard);
+}
+
+.circle-meta-more:hover,
+.circle-meta-more:focus-visible {
+    color: var(--fi-primary);
+}
+
+.circle-meta-more-arrow {
+    transition: transform var(--fi-motion-normal) var(--fi-ease-standard);
+}
+
+.circle-meta-more:hover .circle-meta-more-arrow,
+.circle-meta-more:focus-visible .circle-meta-more-arrow {
+    transform: translateX(3px);
 }
 
 /* ====== 文章列表（行卡片沿用原友链页「朋友圈」的样式） ====== */
@@ -274,7 +312,9 @@
     .article-row .article-title,
     .article-row .article-summary,
     .article-row .article-tail,
-    .article-logo-wrap {
+    .article-logo-wrap,
+    .circle-meta-more,
+    .circle-meta-more-arrow {
         transition: none;
     }
 

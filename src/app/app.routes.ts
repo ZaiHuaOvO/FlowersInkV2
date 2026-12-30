@@ -99,7 +99,7 @@ export const routes: Routes = [
       import('./pages/design/design.component').then((m) => m.DesignComponent),
   },
   {
-    // 站长私人订阅夹：站内不放任何入口，只按地址访问；SEO 外壳 noindex
+    // 站长私人订阅夹：只在友圈页留了一个低调入口；SEO 外壳 noindex
     path: 'subscribe',
     title: '花墨 | 再花的订阅',
     loadComponent: () =>

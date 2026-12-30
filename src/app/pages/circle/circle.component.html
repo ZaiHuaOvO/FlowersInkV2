@@ -10,9 +10,16 @@
                     <span class="circle-meta-mark" aria-hidden="true">✦</span>
                     每个人展示最新的 5 篇，按发布时间排序
                 </span>
-                @if (!loading && !loadError && articles.length) {
-                <span class="circle-meta-count">共 {{ articles.length }} 篇</span>
-                }
+                <span class="circle-meta-side">
+                    @if (!loading && !loadError && articles.length) {
+                    <span class="circle-meta-count">共 {{ articles.length }} 篇</span>
+                    <span class="circle-meta-sep" aria-hidden="true">·</span>
+                    }
+                    <a class="circle-meta-more" routerLink="/subscribe">
+                        再花还爱看什么
+                        <span class="circle-meta-more-arrow" aria-hidden="true">→</span>
+                    </a>
+                </span>
             </p>
         </header>
 

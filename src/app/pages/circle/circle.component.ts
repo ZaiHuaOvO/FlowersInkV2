@@ -6,6 +6,7 @@ import {
   PLATFORM_ID,
   inject,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
 import { QuickUp, SlowUp } from '../../common_ui/animations/animation';
@@ -40,6 +41,7 @@ interface FriendArticlePayload {
   standalone: true,
   imports: [
     DatePipe,
+    RouterLink,
     NzFlexModule,
     NzTypographyModule,
     FlCardDirective,
