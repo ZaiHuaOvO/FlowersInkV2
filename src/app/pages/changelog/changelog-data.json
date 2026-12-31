@@ -5,8 +5,17 @@
     "不复述实现细节，不要照搬 git 提交内容（不列文件名、类名、参数名）",
     "同一批改动只挑用户能感知的写，细节留在 commit 里"
   ],
-  "total": 549,
+  "total": 550,
   "records": [
+    {
+      "uid": "d45a756",
+      "type": "chore",
+      "date": "2026-12-31",
+      "desc": "「再花的订阅」文章快照改为每小时刷新一次，更新更及时",
+      "important": false,
+      "repo": "api",
+      "sha": "d45a756edcef11e29e003ea851b57b5428ea4a1d"
+    },
     {
       "uid": "820c2a0",
       "type": "feat",
