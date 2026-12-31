@@ -13,7 +13,8 @@ import zh from '@angular/common/locales/zh';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient, withFetch } from '@angular/common/http';
-import { provideMarkdown } from 'ngx-markdown';
+import { MARKED_EXTENSIONS, provideMarkdown } from 'ngx-markdown';
+import markedCjkFriendly from 'marked-cjk-friendly';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzConfig, provideNzConfig } from 'ng-zorro-antd/core/config';
 
@@ -53,7 +54,13 @@ export const appConfig: ApplicationConfig = {
     prefersReducedMotion ? provideNoopAnimations() : provideAnimationsAsync(),
     provideHttpClient(withFetch()),    // 提到根上：评论组件用在 blog / life / world / about 多条路由上，
     // 之前只在 blog.routes.ts 里注册，别的路由用 <markdown> 会 NullInjectorError。
-    provideMarkdown(),
+    // CommonMark 把中文标点（。！？」等）算作标点，`**……。**后面` 会被判成不能闭合而原样显示星号；
+    // 该扩展只放宽中文/日文/韩文相邻时的强调规则，英文渲染行为不变。
+    provideMarkdown({
+      markedExtensions: [
+        { provide: MARKED_EXTENSIONS, useValue: markedCjkFriendly(), multi: true },
+      ],
+    }),
     provideNzConfig(ngZorroConfig),
     // 外链确认弹窗需要根级 NzModalService，不能等某个懒加载页面再提供
     importProvidersFrom(NzModalModule),
