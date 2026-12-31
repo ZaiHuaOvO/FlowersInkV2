@@ -115,6 +115,13 @@ async function loadMarkdownRenderer() {
     const marked = mod.marked ?? mod.default ?? mod;
     if (marked && typeof marked.parse === 'function') {
       marked.setOptions?.({ breaks: true, gfm: true });
+      try {
+        const cjk = await import('./marked-cjk-friendly.mjs');
+        const create = cjk.default ?? cjk;
+        if (typeof create === 'function') marked.use(create());
+      } catch {
+        // 扩展没同步上来就沿用默认规则，外壳照样生成
+      }
       return (content) => marked.parse(content || '');
     }
   } catch {

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
+import markedCjkFriendly from 'marked-cjk-friendly';
 import {
   SITE_ORIGIN,
   SITE_NAME,
@@ -61,6 +62,8 @@ marked.setOptions({
   breaks: true,
   gfm: true,
 });
+// 与客户端同一套 CJK 强调规则，避免静态外壳正文把 `**……。**后面` 渲染成星号
+marked.use(markedCjkFriendly());
 
 const markdownToHtml = (content) => marked.parse(content || '');
 

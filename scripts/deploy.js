@@ -33,6 +33,14 @@ const MARKED_LIB_DIR = path.resolve(
   'marked',
   'lib',
 );
+const MARKED_CJK_FRIENDLY_FILE = path.resolve(
+  __dirname,
+  '..',
+  'node_modules',
+  'marked-cjk-friendly',
+  'dist',
+  'index.js',
+);
 const TEMPLATE_DIR = path.resolve(__dirname, '..', 'dist', 'flowers-ink-v2');
 const REMOTE_PROJECT_PATH = '/www/wwwroot/FlowersInkV2';
 
@@ -134,6 +142,8 @@ console.log('  ╰' + '─'.repeat(36) + '╯');
 run(`tar czf - -C "${SEO_SCRIPTS_DIR}" ${SEO_SCRIPT_FILES.join(' ')} | ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_HOST} "mkdir -p ${REMOTE_SCRIPTS_PATH} && tar xzf - -C ${REMOTE_SCRIPTS_PATH} && chown -R www:www ${REMOTE_SCRIPTS_PATH}"`);
 // 服务器上没有 node_modules：把 marked 的单文件 ESM 构建和未注入的原始 HTML 模板一并同步过去
 run(`tar czf - -C "${MARKED_LIB_DIR}" marked.esm.js | ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_HOST} "tar xzf - -C ${REMOTE_SCRIPTS_PATH} && chown www:www ${REMOTE_SCRIPTS_PATH}/marked.esm.js"`);
+// 定时任务渲染静态外壳正文用的 CJK 强调扩展，与客户端保持同一套标记规则
+run(`tar czf - -C "${path.dirname(MARKED_CJK_FRIENDLY_FILE)}" index.js | ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_HOST} "tar xzf - -C ${REMOTE_SCRIPTS_PATH} && mv ${REMOTE_SCRIPTS_PATH}/index.js ${REMOTE_SCRIPTS_PATH}/marked-cjk-friendly.mjs && chown www:www ${REMOTE_SCRIPTS_PATH}/marked-cjk-friendly.mjs"`);
 run(`tar czf - -C "${TEMPLATE_DIR}" seo-template.html | ssh -i "${SSH_KEY}" -o StrictHostKeyChecking=no ${REMOTE_USER}@${REMOTE_HOST} "tar xzf - -C ${REMOTE_PROJECT_PATH} && chown www:www ${REMOTE_PROJECT_PATH}/seo-template.html"`);
 console.log('  ~ 脚本已就位（定时任务在服务器 crontab 里）～');
 
